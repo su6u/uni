@@ -1,0 +1,1487 @@
+\documentclass[journal,twocolumn,10pt]{IEEEtran}
+
+% Text font. The class requests Times. pdfLaTeX finds it in the standard Type1
+% collection. XeLaTeX and LuaLaTeX use TU encoding, where no ptm definition
+% exists, so an OpenType Times clone is bound when one is available.
+\usepackage{ifxetex,ifluatex}
+\newif\iftextfontbound
+\ifxetex\textfontboundtrue\fi
+\ifluatex\textfontboundtrue\fi
+\iftextfontbound
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}%
+  }{%
+    \IfFontExistsTF{TeX Gyre Termes}{%
+      \setmainfont{TeX Gyre Termes}%
+    }{%
+      \IfFontExistsTF{Tinos}{%
+        \setmainfont{Tinos}%
+      }{}%
+    }%
+  }
+\fi
+
+\makeatletter
+\renewenvironment{abstract}{%
+  \normalfont\small
+  \noindent\textbf{\textit{Abstract}}---%
+}{%
+  \par\vspace{\baselineskip}
+}
+\renewenvironment{IEEEkeywords}{%
+  \normalfont\small
+  \noindent\textbf{\textit{Index Terms}}---%
+}{%
+  \par\vspace{\baselineskip}
+}
+\makeatother
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{stfloats}
+\graphicspath{{figures/}{../figures/}{paper/figures/}}
+\usepackage{booktabs}
+\usepackage{tocloft}
+\renewcommand{\contentsname}{}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsubsecfont}{\normalfont\small}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsubsecpagefont}{\normalfont\small}
+\setlength{\cftbeforesecskip}{8pt}
+\setlength{\cftbeforesubsecskip}{2pt}
+\setlength{\cftaftertoctitleskip}{14pt}
+\renewcommand{\cftdotsep}{2}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    filecolor=blue
+}
+
+% Float placement. Six double-column figures are used, each close to a full
+% page. Two top floats per column and two double-column tops per page keep
+% every figure within one page of its citation without stacking them.
+\setcounter{topnumber}{2}
+\setcounter{dbltopnumber}{2}
+\setcounter{bottomnumber}{1}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\bottomfraction}{0.20}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.70}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\raggedbottom
+
+\begin{document}
+
+% ---------- Title page ----------
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+\includegraphics[width=0.28\textwidth]{figures/woxsen_logo.png}\par
+\vspace{1.5cm}
+{\Large Physics Mini Project\par}
+\vspace{1cm}
+{\LARGE\bfseries Closed-Form Parameter Extraction and Bandgap Metrology in Non-Ideal Semiconductor Junctions\par}
+\vspace{1cm}
+{\large A report submitted in partial fulfilment of the project\par}
+\vspace{0.3cm}
+{\large BACHELOR OF TECHNOLOGY\par}
+\vspace{1.2cm}
+{\large By\par}
+\vspace{0.5cm}
+{\large Anshu Kumar \quad Basavaraj \quad Anushka \quad Amritpal Singh Sekhon\par}
+\vspace{1.2cm}
+{\large Under Supervision of\par}
+\vspace{0.3cm}
+{\large Dr.\ Ram Soorat\par}
+\vspace{1.2cm}
+{\large Submitted to\par}
+\vspace{0.3cm}
+{\large Dr.\ Ram Soorat\par}
+\vfill
+{\large December 1, 2026\par}
+\vspace{1cm}
+\end{titlepage}
+
+% ---------- Table of contents ----------
+\onecolumn
+\thispagestyle{empty}
+{\centering\large\bfseries Table of Contents\par}
+\vspace{4pt}
+{\centering\hrule height 0.6pt\par}
+\vspace{10pt}
+\tableofcontents
+\newpage
+\twocolumn
+
+\title{Closed-Form Parameter Extraction and Bandgap Metrology in Non-Ideal Semiconductor Junctions}
+
+\author{}
+
+\maketitle
+
+\begin{abstract}
+The bandgap, the carrier statistics that follow from it, and the non-ideal current--voltage response of a semiconductor junction determine the behaviour of most electronic and optoelectronic devices. Routine analysis of measured junction data still depends on graphical constructions whose output varies with the analyst and whose uncertainty is seldom propagated. This paper describes a computational framework that replaces three of those constructions with explicit estimators. The implicit single-diode equation is solved through the principal branch of the Lambert $W$ function, which makes the forward characteristic an explicit and differentiable function of the saturation current, the ideality factor, the series resistance, and the shunt resistance. The exact model is fitted by bounded least squares and compared with the Cheung--Cheung construction and a PyTorch gradient inversion on the same data. Bandgaps are obtained independently from four-probe resistivity, the temperature dependence of the reverse saturation current, direct and indirect optical absorption, and the knee voltage of light-emitting diodes.
+
+The estimators are scored against calibrated synthetic benchmarks with known ground-truth parameters and instrument-like noise, over 200 independent noise realisations per device. The Lambert $W$ least-squares fit is unbiased. It recovers the ground truth to machine precision without noise, holds its bias below 0.5\% on the ideality factor and the series resistance at the nominal 1.5\% noise level, and gives the lower series-resistance scatter on all three devices at 2.4 to 3.6\%. The Cheung--Cheung construction is more precise on the ideality factor of the silicon device alone and carries a bias of $-3.0$\% on the germanium ideality factor and $+3.0$\% on its series resistance that survives at zero noise. Its scatter grows as the square of the injected noise, with a measured log--log slope of 2.1 against 1.0 for least squares, and the construction fails above 3\% noise. The gradient inversion is degenerate on isolated curves: it clamps at the ideality-factor bound for the germanium and Schottky devices and returns series resistances biased by 41 to 146\%.
+
+Four-probe resistivity gives $0.671 \pm 0.003$ eV for germanium against a true value of $0.665$ eV, with $R^2 = 0.9997$. Tauc analysis gives $1.411 \pm 0.031$ eV for gallium arsenide and $1.164 \pm 0.027$ eV for silicon. The light-emitting-diode knee-voltage fit reproduces the Planck constant to 0.02\%. The Arrhenius route applied to a fixed reverse bias returns $0.646$ eV for silicon because the reading is dominated by shunt conductance rather than by the saturation current. The Cheung $H(I)$ intercept is algebraically the same barrier estimate as the saturation current from the same regression, so the two are not independent cross-checks. The results separate estimator bias from statistical scatter and show where a single fit gives a misleading ranking.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Semiconductor bandgap, P--N junction diode, Lambert $W$ function, parameter extraction, ideality factor, series resistance, Tauc analysis, Arrhenius extrapolation, drift--diffusion, carrier statistics.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+The behaviour of a crystalline semiconductor is set by a small number of quantities. The bandgap $E_g$ fixes the threshold for interband absorption and the equilibrium concentration of thermally generated carriers. The donor and acceptor densities fix the Fermi-level position and therefore the conductivity type and magnitude. A junction between oppositely doped regions converts those bulk properties into a two-terminal device whose current--voltage characteristic encodes the saturation current $I_s$, the ideality factor $\eta$, the series resistance $R_s$, and the shunt resistance $R_{sh}$. Recovering these parameters from measured characteristics is a central task in semiconductor metrology and supports the design of rectifiers, photovoltaic cells, light emitters, photodetectors, and power transistors \cite{shockley1949,sze2006,pierret1996}.
+
+Shockley derived the rectifying behaviour of a P--N junction in 1949 \cite{shockley1949}. Sah, Noyce, and Shockley extended the treatment in 1957 to include generation and recombination in the space-charge region \cite{sah1957}, building on the recombination statistics of Shockley and Read \cite{srh1952} and Hall \cite{hall1952}. The result is an exponential law whose ideality factor is unity for pure diffusion current and approaches two when space-charge recombination dominates. Real devices depart from this picture in two systematic ways. A finite series resistance, arising from the neutral bulk, the contacts, and the leads, rounds the characteristic at high forward current. A finite shunt resistance, arising from surface leakage and edge conduction, adds an ohmic term that dominates at low bias and in reverse. Both effects are captured by the implicit single-diode model
+\begin{equation}
+I = I_s \left[ \exp\!\left( \frac{V - I R_s}{\eta V_t} \right) - 1 \right] + \frac{V - I R_s}{R_{sh}},
+\label{eq:implicit_diode}
+\end{equation}
+where $V_t = k_B T / q$ is the thermal voltage. The current appears on both sides of \eqref{eq:implicit_diode}, so the characteristic is not an explicit function of voltage without numerical iteration or special functions.
+
+\subsection{The analysis problem}
+
+Routine analysis of junction data in teaching, research, and industrial laboratories still relies on graphical approximation. Three practices are common. The first is the manual tangent construction for the turn-on or knee voltage. An observer draws a line along the steep part of the forward branch and reads its intercept on the voltage axis. The result depends on where the line is placed, ignores the rounding produced by $R_s$, and conflates the knee voltage with the bandgap. Two observers working from the same curve can differ by tens of millivolts.
+
+The second is unweighted semi-logarithmic regression. The analyst plots $\ln I$ against $V$, selects a window that appears linear, and reads the ideality factor from the slope and the saturation current from the intercept. At low forward bias the shunt term bends the curve away from an exponential, and at high bias the series resistance bends it in the opposite direction. The exponential region between the two can be narrow, and shifting the window by a few tens of millivolts changes the extracted ideality factor by a large fraction. The regression also treats points spanning many decades of current as equally reliable.
+
+The third is finite-difference differentiation to obtain the dynamic conductance $g_d = dI/dV$ or its reciprocal. Naive differencing amplifies quantisation and noise as the step shrinks, which produces spurious inflections and corrupts any series-resistance estimate taken from the high-bias slope. These practices are not only imprecise. Their errors have known signs, and the errors grow where the non-idealities are strongest.
+
+The extraction literature has addressed these problems repeatedly. Recent work has developed automatic routines for shunt and series resistance, photocurrent, saturation current, and ideality factor \cite{rangel2026}, shape-preserving fits from datasheet points \cite{nakama2026}, metaheuristic optimisation of the single-diode model \cite{elaamery2026}, differential evolution for double-diode modules \cite{blazevic2026}, and reproducible software for double-diode extraction \cite{osorio2026}. Machine-learning approaches have been applied to wide-bandgap device characterisation \cite{rawat2026}, and uncertainty-aware virtual metrology has been proposed for semiconductor manufacturing \cite{bertelson2026}. These methods improve particular steps, but they rarely compare several estimators on identical data with a known truth, and they seldom separate systematic bias from statistical scatter.
+
+\subsection{Contribution}
+
+This paper replaces three graphical heuristics with exact, reproducible, uncertainty-aware estimators and compares them under controlled conditions. The contributions are as follows.
+
+First, the implicit model of \eqref{eq:implicit_diode} is solved in closed form using the principal branch of the Lambert $W$ function \cite{corless1996,banwell2000,ortizconde2000}. The forward characteristic becomes an explicit and differentiable function of $(I_s, \eta, R_s, R_{sh})$, which removes the inner iteration from every downstream fit and permits gradient-based inversion.
+
+Second, three estimators are implemented and scored against known ground truth on identical data: the analytical Cheung--Cheung construction \cite{cheung1986}, a Levenberg--Marquardt fit of the exact Lambert $W$ model \cite{levenberg1944,marquardt1963}, and a PyTorch gradient inversion with a hybrid linear-plus-logarithmic loss \cite{paszke2019,kingma2014}. Because the benchmark datasets carry known parameters, the error of each estimator is measured directly rather than inferred from residual size.
+
+Third, the bandgap is extracted by four independent physical routes and cross-compared: Arrhenius extrapolation of the reverse saturation current, four-probe resistivity in the intrinsic regime \cite{valdes1954,uhlir1955,smits1958,vanderpauw1958}, Tauc analysis of direct and indirect absorption edges \cite{tauc1966,tauc1968}, and the electroluminescent knee voltage of multi-wavelength light-emitting diodes \cite{holonyak1962,nakamura1994,schubert2018}. Consistency among the routes, and the diagnosed failure of one of them, is the main empirical result.
+
+Fourth, the extracted junction parameters are checked against a self-consistent one-dimensional Poisson and drift--diffusion solution \cite{scharfetter1969,gummel1964,selberherr1984} that reproduces the built-in potential, the depletion width, the peak field, and the carrier profiles, and against temperature-dependent carrier statistics that resolve the freeze-out, extrinsic, and intrinsic regimes \cite{conwell1950,brooks1955,brown1962}.
+
+Fifth, the estimator comparison is carried out over many independent noise realisations rather than a single fit. This separates the systematic bias of each method from its statistical scatter and measures the noise scaling of each. The same study quantifies the bias that the smoothing filter injects into a differentiation-based extractor.
+
+\subsection{Organisation}
+
+Section~\ref{sec:survey} reviews the literature and the iteration of methods that led to the present framework. Section~\ref{sec:theory} states the physical models. Section~\ref{sec:method} describes the data, the estimators, and the uncertainty treatment. Section~\ref{sec:results} reports and analyses the results. Section~\ref{sec:discussion} discusses limitations and the provenance of the data. Section~\ref{sec:conclusion} concludes.
+
+
+\section{Literature Survey and Iteration of Methods}
+\label{sec:survey}
+
+The methods used here are the current state of a long iteration in which each generation of estimators corrected a specific failure of the previous one. This section traces that iteration across junction theory, the temperature dependence of the bandgap, optical gap determination, electrical parameter extraction, carrier statistics, and the instrumentation that supplies the data.
+
+\subsection{Junction theory and the origin of non-ideality}
+
+Shockley's 1949 treatment established that the current across an abrupt junction under low injection is dominated by diffusion of minority carriers injected into the neutral regions, which gives an exponential dependence on applied bias with ideality factor unity \cite{shockley1949}. The derivation assumes that the space-charge region contributes no net recombination and that the neutral regions are much longer than the diffusion lengths.
+
+Sah, Noyce, and Shockley relaxed the first assumption in 1957 \cite{sah1957}. Using the recombination statistics developed by Shockley and Read \cite{srh1952} and Hall \cite{hall1952}, they showed that traps in the depletion region produce an additional current whose exponential carries a factor of two in the denominator of the exponent. The total forward current is then a sum of a diffusion term with $\eta = 1$ and a recombination term with $\eta = 2$. At low bias the recombination term dominates and the measured ideality factor approaches two; at moderate bias the diffusion term takes over and the factor approaches one. A single extracted $\eta$ between one and two is therefore a weighted average of two mechanisms, and its value carries information about which mechanism dominates in a given bias window. This interpretation is standard in modern device analysis and is invoked for silicon junctions \cite{hu2015} and wide-bandgap emitters \cite{manyakhin2024}.
+
+The series resistance enters through the neutral bulk and the contacts. At high forward current the ohmic drop $I R_s$ subtracts from the applied bias and bends the semi-logarithmic characteristic away from linearity. The shunt resistance enters through surface and edge leakage paths that conduct ohmically and dominate at low bias and under reverse bias. Neither term is present in the ideal Shockley law, and both must be modelled if the characteristic is to be fitted across more than a few decades of current.
+
+\subsection{Temperature dependence of the bandgap}
+
+The bandgap shrinks with rising temperature because of lattice dilation and electron--phonon interaction. Varshni captured this behaviour in 1967 with a two-parameter empirical law \cite{varshni1967}
+\begin{equation}
+E_g(T) = E_g(0) - \frac{\alpha T^2}{T + \beta},
+\label{eq:varshni}
+\end{equation}
+whose form follows the high-temperature limit of a Bose--Einstein phonon occupation. The parameters $\alpha$ and $\beta$ are tabulated for the common semiconductors and reproduce measured gaps to within a few millielectronvolts over the range from cryogenic temperatures to a few hundred kelvin.
+
+Fan showed that indirect absorption in silicon requires phonon assistance and that the absorption edge shifts with temperature in a manner consistent with electron--phonon coupling \cite{fan1950}. Dash and Newman measured the intrinsic absorption edges of germanium and silicon at 77 and 300 K and established reference values against which later extrapolations are judged \cite{dash1955}. Cardona and Greenaway did the same for germanium \cite{cardona1964}. Cody reviewed the temperature dependence of the silicon gap and quantified the separate contributions of dilation and phonon renormalisation \cite{cody1984}. A physically motivated alternative to the Varshni form is the Bose--Einstein model of P\"assler, which fits high-precision gap data at least as well in the middle temperature range and better at the extremes \cite{sarswat2011}. The present work uses the Varshni form because the extrapolations span a few hundred kelvin.
+
+Two consequences matter for extraction. A thermal bandgap obtained by extrapolating a high-temperature measurement to zero kelvin returns $E_g(0)$, not the room-temperature gap, and the two differ by roughly 0.05 eV for silicon and 0.09 eV for germanium. The saturation current of a junction also inherits the temperature dependence of the intrinsic carrier concentration, which contains the gap in an exponent, so the saturation current is itself a thermometer for the gap. Recent work has extended this type of analysis to charge-carrier diffusion in GaN and AlGaN layers \cite{netzel2026} and to the methodological comparison of optical gap extraction from computed absorption spectra \cite{vanini2026}.
+
+\subsection{Optical determination of the bandgap}
+
+Interband absorption rises steeply once the photon energy exceeds the gap, but the shape of the rise distinguishes direct from indirect materials. In a direct-gap semiconductor the conduction-band minimum and the valence-band maximum lie at the same crystal momentum, so a photon alone can drive the transition and the absorption coefficient scales as $(h\nu - E_g)^{1/2}$. In an indirect material the extrema lie at different momenta, a phonon must participate to conserve crystal momentum, and the absorption coefficient scales as $(h\nu - E_g)^2$ near the edge \cite{fan1950,dash1955,pankove1971}.
+
+Tauc, Grigorovici, and Vancu turned this scaling into a graphical construction in 1966 \cite{tauc1966}, elaborated by Tauc in 1968 \cite{tauc1968} and placed on a firmer footing by Davis and Mott in 1970 \cite{davis1970}. One plots $(\alpha h\nu)^{1/n}$ against $h\nu$ with $n = 1/2$ for an allowed direct transition and $n = 2$ for an allowed indirect transition, identifies the linear portion above the edge, and extrapolates it to the energy axis. The intercept is the optical gap. The construction is simple and model-light, which is why it remains a default in materials characterisation.
+
+Its limitations are well documented. The result depends on the choice of the linear window, and that choice is subjective unless automated by a defensible criterion. Sub-gap absorption from disorder, defects, and excitonic effects produces an exponential Urbach tail \cite{urbach1953} that bleeds into the region assumed to be linear and biases the extrapolated gap. Maku{\l}a and co-workers showed that careless window selection on photocatalyst absorption spectra can shift the reported gap by hundreds of millielectronvolts and proposed a derivative-based criterion for choosing the window objectively \cite{makula2018}. Two 2026 studies extend this critique. Zeng and co-workers compared tangent and Tauc constructions for carbon dots and benchmarked them against metal oxides \cite{zeng2026}. Vanini and Cabeza compared optical gap methods on DFT-based absorption spectra \cite{vanini2026}. Both studies find that the extraction method can change the reported gap by an amount comparable to the differences between materials. The present implementation uses an automated steepest-slope criterion and reports the coefficient of determination alongside the gap so that a poor window is visible.
+
+\subsection{Electrical extraction of junction parameters}
+
+The extraction of $I_s$, $\eta$, $R_s$, and $R_{sh}$ from a single forward characteristic has its own iteration history, summarised in Table~\ref{tab:method_survey}. The earliest practical approach was graphical regression on the semi-logarithmic characteristic, which works only when $R_s$ and $R_{sh}$ are negligible. Norde recognised in 1979 that a modified plot of $V/2 - (k_B T/q)\ln(I/A T^2)$ against $V$ has a minimum whose position yields the barrier height and whose curvature yields the series resistance \cite{norde1979}. The Norde function assumes an ideality factor close to unity, which limits it for junctions with strong recombination.
+
+Cheung and Cheung removed that restriction in 1986 \cite{cheung1986}. They noted that differentiating the explicit forward law $V = \eta V_t \ln(I/I_s) + I R_s$ with respect to $\ln I$ gives
+\begin{equation}
+\frac{dV}{d(\ln I)} = \eta V_t + I R_s,
+\label{eq:cheung1}
+\end{equation}
+a straight line in $I$ whose intercept is $\eta V_t$ and whose slope is $R_s$. A second auxiliary function
+\begin{equation}
+H(I) = V - \eta V_t \ln I = -\eta V_t \ln I_s + I R_s
+\label{eq:cheung2}
+\end{equation}
+provides an independent slope for $R_s$ and, through its intercept, the saturation current. The construction is analytical, needs no initial guess, and targets the high-current region where $R_s$ matters. Its weakness is the numerical differentiation in \eqref{eq:cheung1}, which is sensitive to noise, and its reliance on the explicit law, which neglects shunt conductance.
+
+A separate and more exact line of work exploits the Lambert $W$ function. Banwell and Jayakumar showed in 2000 that the diode equation with series resistance admits a closed-form solution in terms of $W_0$ \cite{banwell2000}. Ortiz-Conde and co-workers derived the exact analytical solution with series and shunt resistances \cite{ortizconde2000}, and Jain and Kapoor extended the treatment to photovoltaic models \cite{jain2004}. The Lambert $W$ function, defined as the inverse of $w \mapsto w e^w$ and analysed by Corless and co-workers in 1996 \cite{corless1996}, converts the implicit characteristic into an explicit one. Once the model is explicit, standard nonlinear least squares can be applied directly to the physical parameters without an inner root-finding loop, and the Jacobian needed by Levenberg--Marquardt \cite{levenberg1944,marquardt1963} is available in closed form. This is the route taken here.
+
+The identifiability problem is treated extensively in the photovoltaic literature, where the same five-parameter single-diode model is fitted to module curves. Ortiz-Conde and co-workers reviewed threshold and parameter extraction methods and catalogued their failure modes \cite{ortizconde2002}. Humada and co-workers reviewed single- and double-diode extraction and grouped methods by the number of parameters they retrieve \cite{humada2016}. The recurring finding is that $I_s$ and $R_{sh}$ are weakly identifiable from a single forward sweep because both control the low-current behaviour, and that a reliable $R_{sh}$ requires dedicated reverse-bias data. The present results reproduce this finding quantitatively.
+
+Recent work has focused on robustness and automation. Rangel-Kuoppa integrates the current minus the short-circuit current and applies a 3/8 rule to extract shunt and series resistance, photocurrent, saturation current, and ideality factor from photovoltaic devices, with an executable implementation \cite{rangel2026}. Nakama extracts the single-diode parameters from datasheet current--voltage points while preserving the shape of the measured curve \cite{nakama2026}. El Aamery and El Bachtiri apply a log-transformed Red-Tailed Hawk optimiser to single-diode photovoltaic extraction \cite{elaamery2026}. Bla\v{z}evi\'c and co-workers use differential evolution for a double-diode module model \cite{blazevic2026}, and Osorio and co-workers provide a MATLAB application for reproducible double-diode extraction from measured curves \cite{osorio2026}. These methods differ in the estimator and in the data they require, but most report a single fit per device and therefore cannot separate bias from scatter. The comparison below is designed to make that separation.
+
+Machine-learning estimators have also been applied to the same problem. Ma and co-workers trained a neural network to predict gallium-nitride junction diode performance from measured curves \cite{ma2023}, and gradient-based inversion of compact-model parameters is routine in circuit modelling \cite{nickolls2008,paszke2019}. Rawat and co-workers used machine learning to predict parameters of high-power SiC trench MOSFETs \cite{rawat2026}, and Gillot and co-workers characterised GaN MOS-HEMTs for analog design \cite{gillot2026}. These methods excel when many curves must be processed at once, but for a single well-conditioned characteristic they offer no accuracy advantage over direct least squares and introduce optimiser hyperparameters that must themselves be tuned. The comparison in Section~\ref{sec:results} confirms this and reports the gradient route as the least accurate of the three on isolated curves.
+
+\begin{table*}[t]
+\caption{Iteration of junction-parameter extraction methods, the failure each was designed to correct, and the residual limitation that motivates the next step.}
+\centering
+\small
+\begin{tabular}{@{}p{2.6cm} p{4.0cm} p{4.4cm} p{4.0cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Corrects the failure of} & \textbf{Mechanism} & \textbf{Residual limitation} \\
+\midrule
+Graphical semi-log regression & Manual knee tangent & Slope and intercept of $\ln I$ versus $V$ & Window selection is subjective; fails when $R_s$ or $R_{sh}$ is significant \\
+Norde plot (1979) \cite{norde1979} & Graphical regression & Minimum of a modified forward function yields barrier and $R_s$ & Assumes $\eta \approx 1$; unsuitable for recombination-dominated junctions \\
+Cheung--Cheung (1986) \cite{cheung1986} & Norde plot & Linear fits of $dV/d(\ln I)$ and $H(I)$ against $I$ & Numerical differentiation amplifies noise; neglects shunt conductance \\
+Lambert $W$ closed form (2000) \cite{banwell2000,ortizconde2000,jain2004} & Cheung--Cheung & Explicit $I(V)$ via $W_0$ enables direct least squares on all four parameters & $I_s$ and $R_{sh}$ weakly identifiable from a single forward sweep \\
+Gradient inversion (PyTorch) & Least squares & Differentiable model, batched optimisation, hybrid loss & No accuracy gain on a single curve; optimiser hyperparameters; bound saturation \\
+\bottomrule
+\end{tabular}
+\label{tab:method_survey}
+\end{table*}
+
+\subsection{Carrier statistics and transport simulation}
+
+The temperature regimes of a doped semiconductor are a classical result. At low temperature the donors are not fully ionised and the free-carrier density falls exponentially, which is the freeze-out regime. The ionisation energy of a shallow donor sets the slope, and impurity-band conduction can intervene at high doping \cite{brown1962}. At intermediate temperature ionisation is complete and the carrier density is pinned near the net doping, which is the extrinsic or exhaustion regime. At high temperature the intrinsic carrier concentration, which grows as $\exp(-E_g / 2k_B T)$, overtakes the doping and the material becomes intrinsic. The crossover temperature depends exponentially on the gap, which is why germanium devices fail at lower temperatures than silicon ones.
+
+Mobility in each regime is governed by two competing scattering mechanisms. Acoustic-phonon lattice scattering gives a mobility that falls as $T^{-3/2}$, while ionised-impurity scattering, described by Conwell and Weisskopf \cite{conwell1950} and by Brooks \cite{brooks1955}, gives a mobility that rises as $T^{+3/2}$. Matthiessen's rule combines the two as reciprocal sums and produces a peak in mobility at the temperature where the mechanisms cross. Herring, Geballe, and Kunzler measured this behaviour in pure silicon and established reference mobilities \cite{herring1958}.
+
+The internal state of the junction is obtained from the coupled Poisson and continuity equations. Gummel introduced a self-consistent iterative solution for one-dimensional steady-state devices in 1964 \cite{gummel1964}. Scharfetter and Gummel introduced in 1969 the exponentially fitted finite-difference discretisation that keeps the current density exact for constant fields and remains stable across depletion regions \cite{scharfetter1969}. Selberherr consolidated the method into a standard reference treatment \cite{selberherr1984}. The depletion-approximation solution used here for the equilibrium profile is the analytic limit of that framework and yields the built-in potential, the depletion width, and the peak field in closed form.
+
+\subsection{Wide-bandgap devices and extraction accuracy}
+
+The stakes of accurate parameter extraction have risen with the move to wide-bandgap semiconductors. Gallium nitride and silicon carbide devices now carry high-voltage, high-frequency, and high-temperature roles that silicon cannot, and their efficiency is limited by the non-idealities this framework targets: dislocation-assisted leakage that lowers the effective shunt resistance, polarisation fields that distort the junction, and recombination in the space-charge region that pushes the ideality factor toward two \cite{morkoc1995,nakamura1994,ma2023}. Recent characterisation work on GaN MOS-HEMTs \cite{gillot2026}, InGaN micro-LED extraction efficiency \cite{onwukaeme2026}, and the temperature dependence of carrier diffusion in GaN and AlGaN \cite{netzel2026} shows that the demand for reliable parameter extraction has not decreased. A comment on the barrier height of a Cu/GaN Schottky diode further illustrates how sensitive reported barrier values are to the analysis method \cite{channe2026}.
+
+The history of the blue emitter is the clearest illustration of why gap and junction quality must be known precisely. Round observed electroluminescence from carborundum in 1907 \cite{round1907} and Losev documented it in 1927 \cite{losev1927}. A practical visible emitter waited until Holonyak and Bevacqua demonstrated the gallium arsenide phosphide diode in 1962 \cite{holonyak1962}. Room-temperature continuous junction lasing followed in 1970 \cite{hayashi1970}, and high-brightness blue and ultraviolet emitters followed the indium gallium nitride double heterostructure of Nakamura and co-workers in 1994 \cite{nakamura1994}. Each step depended on knowing the gap and the junction quality precisely, because the emission wavelength, the turn-on voltage, and the efficiency all follow from them. Craford's retrospective makes the connection between materials mastery and characterisation explicit \cite{craford2000}. A pipeline that carries a few-percent systematic error in the ideality factor or a factor-of-two error in the saturation current is adequate for a teaching demonstration of a silicon rectifier and inadequate for qualifying a wide-bandgap power device.
+
+\subsection{Instrumentation, noise, and the four-wire measurement}
+
+The accuracy of any extraction is bounded by the measurement that feeds it. Two instrumentation effects dominate. The first is lead and contact resistance, which for a low-resistance device can be comparable to the series resistance being extracted. The four-wire or Kelvin connection removes it by forcing current through one pair of leads and sensing voltage through a separate pair that draws negligible current, so the sensed voltage is the device voltage rather than the device-plus-lead voltage. The same principle underlies four-point probe resistivity, where the correction factor depends on probe spacing relative to sample thickness and approaches the semi-infinite limit for thick samples \cite{valdes1954,uhlir1955,smits1958,vanderpauw1958,yamashita1986}. A 2026 implementation combines a Kelvin double bridge with a four-point probe and adds dynamic self-calibration for precise conductivity measurement \cite{cui2026}. The second effect is noise. Instrument quantisation, thermal noise in the resistances, and shot noise in the current corrupt the measured characteristic, and the corruption is worst where the signal is smallest, namely in the low-current exponential region that controls $I_s$ and $\eta$. The Savitzky--Golay filter \cite{savitzky1964} is a standard remedy because it smooths by local polynomial least squares and preserves peak height and width better than a moving average, which matters when the quantity of interest is the slope of a rapidly rising exponential. Uncertainty-aware virtual metrology has recently been proposed to decide when a physical measurement is needed and when a model prediction is adequate \cite{bertelson2026}; the same question applies to extraction, where a propagated interval is useful only if it describes the error the estimator actually makes.
+
+The benchmark datasets in this work carry a calibrated noise model, proportional plus an absolute floor, so that the estimators are scored under realistic rather than noiseless conditions, and the filtered trace is what is fitted.
+
+
+\section{Physical Models}
+\label{sec:theory}
+
+This section states the models implemented in the framework. The notation is fixed here and used unchanged in the results. The band-structure and effective-mass background follows standard solid-state treatments \cite{kittel2005,ashcroft1976,yu2010}, and the optoelectronic context follows Kasap \cite{kasap2001}.
+
+\subsection{Intrinsic carrier concentration and effective densities of states}
+
+Under the effective-mass approximation and Boltzmann statistics \cite{pulfrey2010,sze2006}, the conduction- and valence-band effective densities of states are
+\begin{equation}
+\begin{split}
+N_c(T) &= 2\left( \frac{2\pi m_e^\ast k_B T}{h^2} \right)^{3/2}, \\
+N_v(T) &= 2\left( \frac{2\pi m_h^\ast k_B T}{h^2} \right)^{3/2},
+\end{split}
+\label{eq:nv}
+\end{equation}
+with $m_e^\ast$ and $m_h^\ast$ the density-of-states effective masses. The intrinsic carrier concentration follows as
+\begin{equation}
+n_i(T) = \sqrt{N_c(T) N_v(T)} \; \exp\!\left( -\frac{E_g(T)}{2 k_B T} \right).
+\label{eq:ni}
+\end{equation}
+The gap inside the exponent is the temperature-dependent value from \eqref{eq:varshni}. For silicon at 300 K this model returns $n_i = 8.8 \times 10^{9}\ \mathrm{cm^{-3}}$, which sits at the low end of the accepted range of roughly $1.0$ to $1.5 \times 10^{10}\ \mathrm{cm^{-3}}$ \cite{sproul1991}. The discrepancy is attributable to the density-of-states effective masses used and is within the spread of values reported in standard texts \cite{streetman2006,neamen2012}.
+
+\subsection{Temperature regimes of a doped semiconductor}
+
+For an n-type material with donor density $N_d$ and acceptor density $N_a$, the free-electron density is assembled from three regimes with smooth physical interpolation. In freeze-out,
+\begin{equation}
+n_{\text{fo}}(T) = \sqrt{\frac{N_c(T) N_d}{2}} \; \exp\!\left( -\frac{E_d}{2 k_B T} \right),
+\label{eq:freezeout}
+\end{equation}
+where $E_d$ is the donor ionisation energy. In exhaustion, $n_{\text{ex}} = N_d - N_a$. The two are combined as a reciprocal sum that saturates at the smaller of the two limits,
+\begin{equation}
+n_{\text{low}} = \frac{n_{\text{fo}} \, n_{\text{ex}}}{n_{\text{fo}} + n_{\text{ex}}},
+\label{eq:lowcombine}
+\end{equation}
+and the intrinsic contribution is folded in through the charge-neutrality solution
+\begin{equation}
+n(T) = \sqrt{ \left( \frac{n_{\text{low}}}{2} \right)^2 + n_i(T)^2 } + \frac{n_{\text{low}}}{2}.
+\label{eq:nregimes}
+\end{equation}
+Equation \eqref{eq:nregimes} reproduces freeze-out at low temperature, exhaustion at intermediate temperature, and the intrinsic rise at high temperature without switching formulas discontinuously.
+
+\subsection{Mobility}
+
+The lattice and impurity contributions are combined by Matthiessen's rule,
+\begin{equation}
+\frac{1}{\mu(T)} = \frac{1}{\mu_L(T)} + \frac{1}{\mu_I(T)},
+\label{eq:matthiessen}
+\end{equation}
+with $\mu_L(T) = \mu_0 (T/300)^{-3/2}$ for acoustic-phonon scattering and $\mu_I(T) = C_I (T/300)^{+3/2}$ for ionised-impurity scattering, where $C_I$ scales inversely with the impurity density \cite{conwell1950,brooks1955}.
+
+\subsection{Exact Lambert \texorpdfstring{$W$}{W} solution of the non-ideal diode}
+
+The implicit model \eqref{eq:implicit_diode} is rearranged into the canonical form $z = w e^w$ whose solution is $w = W_0(z)$ \cite{corless1996,ortizconde2000}. Defining $R_p = R_{sh}/(R_s + R_{sh})$, the general explicit solution is
+\begin{equation}
+\begin{split}
+I(V) = {} & \frac{\eta V_t}{R_s}\, W_0\!\Bigg( \frac{I_s R_s R_p}{\eta V_t (R_s + R_{sh})} \\
+& \quad \times \exp\!\left[ \frac{R_p (V + I_s R_s)}{\eta V_t} \right] \Bigg) \\
+& + \frac{V R_p - I_s R_s R_p}{R_s R_{sh}} - I_s .
+\end{split}
+\label{eq:lambert_general}
+\end{equation}
+In the common limit $R_{sh} \gg R_s$ this collapses to the compact form
+\begin{equation}
+I(V) = \frac{\eta V_t}{R_s} W_0\!\left( \frac{I_s R_s}{\eta V_t} \exp\!\left[ \frac{V + I_s R_s}{\eta V_t} \right] \right) - I_s .
+\label{eq:lambert_simple}
+\end{equation}
+The argument of $W_0$ grows exponentially with bias, so a numerically stable evaluation is required. The implementation clips the exponent before forming the argument and evaluates $W_0$ either through the library routine or, for the differentiable path, through Halley's iteration
+\begin{equation}
+w_{k+1} = w_k - \frac{w_k e^{w_k} - z}{e^{w_k}(w_k + 1) - \dfrac{(w_k e^{w_k} - z)\, e^{w_k}(w_k + 2)}{2\, e^{w_k}(w_k + 1)}},
+\label{eq:halley}
+\end{equation}
+which converges cubically and reaches double precision in four to six iterations from a logarithmic initial guess \cite{corless1996}. Halley's iteration is used in the PyTorch path because it is composed of elementary differentiable operations and therefore propagates gradients exactly. Appendix~\ref{app:lambert} gives the algebra that takes the implicit law of \eqref{eq:implicit_diode} to \eqref{eq:lambert_simple}.
+
+\subsection{Cheung--Cheung analytical extraction}
+
+The two Cheung constructions of \eqref{eq:cheung1} and \eqref{eq:cheung2} are evaluated on the forward branch above a current threshold that excludes the shunt-dominated region. The derivative $dV/d(\ln I)$ is computed by central differences, regressed against $I$ to give $R_s$ from the slope and $\eta$ from the intercept divided by $V_t$, and the auxiliary function $H(I)$ is regressed against $I$ to give a second estimate of $R_s$ and the saturation current from
+\begin{equation}
+I_s = \exp\!\left( -\frac{\text{intercept}(H)}{\eta V_t} \right).
+\label{eq:cheung_is}
+\end{equation}
+Both slopes are reported separately in Section~\ref{sec:results_barrier}, since they are not equivalent. The function $H(I)$ is also evaluated in the Richardson-normalised form of \eqref{eq:cheung_h_phi}, which differs from \eqref{eq:cheung2} only by the additive constant $\eta V_t \ln (A A^\ast T^2)$ and therefore leaves the slope unchanged while exposing the intercept as a barrier. The Norde function of \eqref{eq:norde} is minimised over the same branch by grid search on the fitted sweep, and every barrier in this paper uses $A = 10^{-4}\ \mathrm{cm^2}$ and the $A^\ast$ values stated in Section~\ref{sec:results_barrier}.
+
+\subsection{Least-squares and gradient inversion}
+
+The Lambert $W$ model is fitted by minimising the residual sum of squares with bounded Levenberg--Marquardt. The parameters are reparameterised in logarithmic space for $I_s$, $R_s$, and $R_{sh}$ so that positivity is enforced by the parameterisation rather than by the bounds, and physical bounds keep $\eta$ within $[0.9, 3.0]$.
+
+The gradient path minimises a hybrid objective that balances fidelity in the exponential region against fidelity in the series-resistance region,
+\begin{equation}
+\mathcal{L}(\theta) = \underbrace{\mathrm{MSE}\!\left( \log_{10} I_p,\, \log_{10} I_o \right)}_{\text{low-current exponential}} + \; 10 \cdot \underbrace{\mathrm{MSE}\!\left( \hat{I}_p,\, \hat{I}_o \right)}_{\text{high-current ohmic}},
+\label{eq:loss}
+\end{equation}
+where $I_p$ and $I_o$ are the predicted and observed currents, $\hat{I} = I/I_{\max}$ denotes the same currents normalised by the largest observed value, and $\theta = (\log_{10} I_s, \eta, \log_{10} R_s, \log_{10} R_{sh})$. The logarithmic term weights every decade of current equally and controls the recovery of $I_s$ and $\eta$. The normalised linear term weights the high-current points and controls the recovery of $R_s$. The factor of ten reflects the empirical finding that the linear term must dominate to pin $R_s$ without destabilising the exponential fit. Optimisation uses AdamW with decoupled weight decay \cite{kingma2014,loshchilov2017}.
+
+\subsection{Thermal bandgap from the saturation current}
+
+For a diffusion-dominated reverse current the saturation current scales as
+\begin{equation}
+I_s(T) = C\, T^3 \exp\!\left( -\frac{E_g}{k_B T} \right),
+\label{eq:is_arrhenius}
+\end{equation}
+so that
+\begin{equation}
+\ln\!\left( \frac{I_s}{T^3} \right) = \ln C - \frac{E_g}{k_B} \cdot \frac{1}{T}.
+\label{eq:arrhenius_linear}
+\end{equation}
+A linear regression of $\ln(I_s/T^3)$ against $1/T$ gives $E_g$ from the slope as $E_g = -\text{slope} \cdot k_B$, expressed in electronvolts by dividing the Boltzmann constant by the elementary charge. The validity of \eqref{eq:is_arrhenius} requires that the measured reverse current be the true saturation current and not a shunt-dominated leakage, a condition examined in Section~\ref{sec:results_thermal}.
+
+\subsection{Thermal bandgap from four-probe resistivity}
+
+In the intrinsic regime the conductivity is $\sigma = q (n \mu_n + p \mu_p)$ with $n = p = n_i$, so the resistivity behaves as
+\begin{equation}
+\rho(T) = \rho_0 \exp\!\left( \frac{E_g}{2 k_B T} \right),
+\label{eq:rho_arrhenius}
+\end{equation}
+and a regression of $\ln \rho$ against $1/T$ gives $E_g = 2\, \text{slope} \cdot k_B$. The factor of two relative to \eqref{eq:arrhenius_linear} reflects that resistivity depends on $n_i$ rather than on $n_i^2$. The four-probe geometry removes contact and lead resistance from the measurement. The collinear probe correction factor depends on the ratio of sample thickness to probe spacing and approaches the semi-infinite limit for thick samples \cite{valdes1954,uhlir1955,smits1958,vanderpauw1958,yamashita1986}.
+
+\subsection{Optical bandgap from the Tauc construction}
+
+The absorption coefficient near the edge obeys
+\begin{equation}
+\alpha h\nu = B \left( h\nu - E_g \right)^{n},
+\label{eq:tauc}
+\end{equation}
+with $n = 1/2$ for an allowed direct transition, $n = 2$ for an allowed indirect transition, $n = 3/2$ for a forbidden direct transition, and $n = 3$ for a forbidden indirect transition \cite{tauc1966,davis1970,pankove1971}. Plotting $(\alpha h\nu)^{1/n}$ against $h\nu$ yields a straight line above the edge whose extrapolated zero crossing is $E_g$. The linear window is selected automatically at the steepest sustained slope, following the objective criterion advocated by Maku{\l}a and co-workers \cite{makula2018}. Uncertainty is propagated from the covariance of the linear fit through $E_g = -c/m$ as
+\begin{equation}
+u_{E_g}^2 = \left( \frac{c}{m^2} \right)^2 u_m^2 + \left( \frac{1}{m} \right)^2 u_c^2 + 2 \left( \frac{c}{m^2} \right)\!\left( -\frac{1}{m} \right) u_{mc},
+\label{eq:tauc_err}
+\end{equation}
+which retains the slope--intercept correlation $u_{mc}$.
+
+\subsection{Electroluminescent bandgap and the Planck relation}
+
+A light-emitting diode begins to conduct appreciably and to emit when the applied bias supplies carriers with energy comparable to the gap. The emitted photon energy is $h\nu = hc/\lambda$, and the knee voltage satisfies
+\begin{equation}
+q V_k = \frac{hc}{\lambda} - \Phi,
+\label{eq:led}
+\end{equation}
+where $\Phi$ collects the offsets from series resistance, the finite current at which the knee is defined, and non-radiative pathways. A regression of $V_k$ against $1/\lambda$ therefore has slope $hc/q$ and intercept $-\Phi/q$, and the Planck constant follows as $h = \text{slope} \cdot q / c$. This is the basis of the standard undergraduate determination of $h$ from light-emitting diodes \cite{round1907,losev1927,holonyak1962,nakamura1994,craford2000,schubert2018}.
+
+\subsection{Equilibrium junction from the depletion approximation}
+
+For an abrupt junction with acceptor density $N_a$ on the p-side and donor density $N_d$ on the n-side, the built-in potential is
+\begin{equation}
+V_{bi} = V_t \ln\!\left( \frac{N_a N_d}{n_i^2} \right),
+\label{eq:vbi}
+\end{equation}
+the total depletion width is
+\begin{equation}
+W = \sqrt{ \frac{2 \varepsilon_s}{q} V_{bi} \left( \frac{1}{N_a} + \frac{1}{N_d} \right) },
+\label{eq:wdep}
+\end{equation}
+split as $x_p = W N_d / (N_a + N_d)$ and $x_n = W N_a / (N_a + N_d)$, and the peak field at the metallurgical junction is
+\begin{equation}
+\mathcal{E}_{\max} = \frac{q N_a x_p}{\varepsilon_s}.
+\label{eq:emax}
+\end{equation}
+The electrostatic potential and field are piecewise parabolic and linear within the space-charge region and constant outside it. Free-carrier densities are recovered from the potential by Boltzmann statistics with a floor at the minority-carrier value $n_i^2 / N$, which keeps the profiles physical at the neutral boundaries. The Bernoulli function $B(x) = x/(e^x - 1)$, expanded for small argument, provides the Scharfetter--Gummel weighting that would be used in a full nonequilibrium discretisation \cite{scharfetter1969}.
+
+\subsection{Beyond the single-diode model}
+
+The single-diode model of \eqref{eq:implicit_diode} collapses the diffusion and recombination currents into one exponential with an effective ideality factor. When the two mechanisms must be separated, the double-diode model writes the current as a sum of two exponentials,
+\begin{equation}
+\begin{split}
+I = {} & I_{s1}\!\left[ e^{(V - I R_s)/V_t} - 1 \right] + I_{s2}\!\left[ e^{(V - I R_s)/(2 V_t)} - 1 \right] \\
+& + \frac{V - I R_s}{R_{sh}},
+\end{split}
+\label{eq:double_diode}
+\end{equation}
+where the first term carries ideality one and represents diffusion and the second carries ideality two and represents space-charge recombination \cite{sah1957,humada2016}. The double-diode model is also closed-form invertible through $W_0$, but the inversion is a composition of two Lambert terms and the parameter count rises to six, which worsens the identifiability already noted for the single-diode case. The present framework retains the single-diode form because the benchmark devices are characterised over a window in which one mechanism dominates, and because the effective ideality factor extracted from that window is itself the physically meaningful summary of the mixture. Where a device must be characterised across both regimes simultaneously, \eqref{eq:double_diode} is the appropriate extension and the same estimator structure applies.
+
+\subsection{The Norde construction}
+
+For completeness the framework also implements the Norde function, which predates Cheung--Cheung and remains useful as an independent cross-check on the barrier height of a Schottky contact \cite{norde1979}. The function
+\begin{equation}
+F(V) = \frac{V}{\gamma} - \frac{k_B T}{q} \ln\!\left( \frac{I(V)}{A A^\ast T^2} \right)
+\label{eq:norde}
+\end{equation}
+with $\gamma$ an integer greater than the ideality factor and $A A^\ast T^2$ the effective Richardson prefactor, has a minimum at $V_0$ where
+\begin{equation}
+\phi_b = F(V_0) + \frac{V_0}{\gamma} - \frac{k_B T}{q}, \qquad R_s = \frac{k_B T (\gamma - \eta)}{q I(V_0)}.
+\label{eq:norde_params}
+\end{equation}
+The construction assumes $\eta$ close to unity, so its accuracy degrades as $\gamma - \eta$ shrinks. Section~\ref{sec:results_barrier} runs it on all three devices and finds the expected ordering, with the resistance recovered to 2.5\% on the Schottky rectifier and to 13\% on the silicon rectifier whose ideality factor is 1.45.
+
+\subsection{Nonequilibrium discretisation}
+
+A full forward-bias simulation would solve the coupled Poisson and continuity equations on the same grid used for the equilibrium profile. The Scharfetter--Gummel discretisation expresses the electron current between adjacent nodes $j$ and $j+1$ as
+\begin{equation}
+J_n = \frac{q \mu_n V_t}{\Delta x} \left[ n_{j+1} B\!\left( \frac{\psi_{j+1} - \psi_j}{V_t} \right) - n_j B\!\left( \frac{\psi_j - \psi_{j+1}}{V_t} \right) \right],
+\label{eq:sg}
+\end{equation}
+with an analogous expression for holes. The Bernoulli weighting makes the scheme exact for a constant field and exponentially fitted, which allows it to remain stable across a depletion region where the potential changes by many $V_t$ within a single cell \cite{scharfetter1969,selberherr1984}. The equilibrium solution reported in Section~\ref{sec:results_dd} is the analytic limit of this scheme at zero bias, and the agreement of its built-in potential and peak field with the depletion-approximation values of \eqref{eq:vbi} to \eqref{eq:emax} is the consistency check that the framework performs in place of a full nonequilibrium run.
+
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Data provenance}
+
+The datasets analysed here are benchmark datasets generated from calibrated device-physics models, not records of a specific laboratory campaign. Each dataset is produced by evaluating the exact Lambert $W$ characteristic, or the exact absorption or resistivity model, at known ground-truth parameters and then corrupting the result with additive noise that mimics instrument behaviour. The diode sweeps carry proportional Gaussian noise of 1.5\% relative standard deviation together with an absolute noise floor of $10^{-11}$ A, and a Savitzky--Golay filter \cite{savitzky1964} provides the denoised trace used for fitting. The four-probe resistivity carries 2.5\% multiplicative noise. The optical absorption spectra carry 2\% multiplicative noise and include an exponential Urbach tail below the edge \cite{urbach1953}. Random seeds are fixed, so every number in this paper is reproducible. Appendix~\ref{app:data} tabulates the complete generated temperature sweeps.
+
+This provenance is a deliberate methodological choice and it shapes the claims. Because the ground truth is known, the error of each estimator is measured directly rather than inferred from the size of its residuals, which is the only reliable way to compare methods that trade residual smoothness against parameter accuracy. The framework is therefore validated as a measurement-analysis pipeline. It is not presented as a report of new material properties, and the extracted values should be read as demonstrations of estimator accuracy on controlled data, with the ground-truth values chosen to match published device characteristics for the named commercial parts.
+
+\subsection{Benchmark devices and materials}
+
+Three two-terminal devices and four bandgap references are used. The devices are a silicon rectifier (1N4007), a germanium point-contact diode (1N34A), and a Schottky barrier rectifier (1N5819), spanning ideality factors from near-ideal to recombination-influenced and saturation currents across three decades. The bandgap references are a germanium wafer for four-probe resistivity, gallium arsenide for direct optical absorption, silicon for indirect optical absorption, and a five-colour light-emitting diode set for the electroluminescent route. The ground-truth parameters are listed in Table~\ref{tab:groundtruth}.
+
+\begin{table}[t]
+\caption{Ground-truth parameters of the calibrated benchmark datasets. Device parameters are the values used to generate the noisy sweeps; material gaps are the values used to generate the resistivity and absorption data.}
+\centering
+\small
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Parameter} & \textbf{True value} \\
+\midrule
+\multirow{4}{*}{1N4007 (Si)} & $I_s$ (300 K) & $1.20 \times 10^{-9}$ A \\
+ & $\eta$ & $1.45$ \\
+ & $R_s$ & $0.58\ \Omega$ \\
+ & $R_{sh}$ & $2.5 \times 10^{7}\ \Omega$ \\
+\midrule
+\multirow{4}{*}{1N34A (Ge)} & $I_s$ (300 K) & $2.40 \times 10^{-6}$ A \\
+ & $\eta$ & $1.15$ \\
+ & $R_s$ & $1.42\ \Omega$ \\
+ & $R_{sh}$ & $4.5 \times 10^{5}\ \Omega$ \\
+\midrule
+\multirow{4}{*}{1N5819 (Schottky)} & $I_s$ (300 K) & $8.50 \times 10^{-7}$ A \\
+ & $\eta$ & $1.05$ \\
+ & $R_s$ & $0.18\ \Omega$ \\
+ & $R_{sh}$ & $1.2 \times 10^{6}\ \Omega$ \\
+\midrule
+Ge wafer & $E_g$ & $0.665$ eV \\
+GaAs film & $E_g$ (direct) & $1.424$ eV \\
+Si wafer & $E_g$ (indirect) & $1.120$ eV \\
+\bottomrule
+\end{tabular}
+\label{tab:groundtruth}
+\end{table}
+
+\subsection{Estimation pipeline}
+
+The pipeline is identical for every device. The raw sweep is read and the Savitzky--Golay trace is selected for fitting. The Cheung--Cheung construction is applied to the forward branch above a $10\ \mu$A threshold. The Lambert $W$ model is then fitted by bounded Levenberg--Marquardt in logarithmic parameter space, initialised at $(I_s, \eta, R_s, R_{sh}) = (10^{-9}, 1.2, 1, 10^{7})$. The gradient inversion is run for 350 AdamW steps at learning rate 0.04 from the same initialisation. Each estimator returns its parameter vector, and the Lambert $W$ and gradient paths additionally return the predicted characteristic and its root-mean-square residual against the observed trace. Wall-clock runtime is recorded for each path on the same machine.
+
+For the bandgap routes the pipeline is analogous. The temperature series of reverse current is regressed in Arrhenius form. The four-probe resistivity is regressed in the intrinsic form. The absorption spectra are passed through the automated Tauc construction for the appropriate transition exponent. The light-emitting diode knee voltages are regressed against inverse wavelength. Every regression returns its slope, intercept, coefficient of determination, and propagated parameter uncertainty.
+
+\subsection{Uncertainty and scoring}
+
+Two distinct uncertainties are reported and they should not be confused. The statistical uncertainty is the propagated standard error of each regression or fit, which quantifies how precisely the estimator has located its own optimum given the noise in the data. The accuracy error is the deviation of the extracted value from the known ground truth, which quantifies how well the estimator recovers the physical parameter. A method can have a small statistical uncertainty and a large accuracy error if it is biased, and the Arrhenius result in Section~\ref{sec:results_thermal} is such a case. Both numbers are reported throughout. Appendix~\ref{app:uncertainty} derives the propagated forms used for each route and states which covariance terms are retained.
+
+\subsection{Software stack and reproducibility}
+
+The framework is implemented in Python on top of NumPy and SciPy for the analytical and least-squares paths and PyTorch for the differentiable path \cite{paszke2019}. The physics is factored into four modules: a bandgap module holding the Varshni relation, the Tauc construction, and the two Arrhenius forms; a diode module holding the ideal Shockley law, the exact Lambert $W$ solution, and the vectorised PyTorch solver with Halley iteration; a carriers module holding the effective densities of states, the intrinsic concentration, the three-regime carrier model, and the mobility model; and a drift--diffusion module holding the equilibrium junction solution. The estimators live in an extraction module and the benchmark harness in a runner that writes every scored result to disk as a comma-separated file.
+
+Reproducibility is enforced at three levels. Random seeds are fixed in every generator, so the noisy datasets are bit-identical across runs. The Lambert $W$ evaluation clips its exponent argument before forming the function input, so the closed form does not overflow at high bias and returns identical values on any platform. The least-squares fit uses fixed bounds and a fixed initialisation, so it converges to the same optimum regardless of the order in which devices are processed. The gradient path is the only component with run-to-run sensitivity, through the fixed step count and learning rate, and its parameters are stated explicitly so that any discrepancy is traceable. Every number in the results tables is regenerated from the persisted datasets by a single invocation of the benchmark runner. A post-processing script reads the persisted benchmark table and evaluates the explicit forward-voltage form of Section~\ref{sec:circuit} at the operating currents of Table~\ref{tab:circuit}, including its decomposition into the ideality, saturation-current, and series-resistance terms, so the circuit-unit columns are derived from the same fit outputs as the parameter columns rather than transcribed.
+
+
+\section{Results and Analysis}
+\label{sec:results}
+
+\subsection{Diode current--voltage characterisation}
+\label{sec:results_diode}
+
+Figure~\ref{fig:diode_fit} shows the room-temperature forward characteristics of the three benchmark diodes and the residuals of the Lambert $W$ least-squares fit. The three branches separate according to gap and construction. The germanium point-contact diode conducts at the lowest forward bias and has the largest saturation current, consistent with its narrow gap of roughly 0.66 eV. The Schottky rectifier has the lowest ideality factor, near 1.05, as expected for a majority-carrier metal--semiconductor contact with little space-charge recombination \cite{schottky1939,mott1938,rhoderick1978,cowley1965}. The silicon rectifier sits between the two with an ideality factor near 1.45, which indicates a measurable recombination contribution of the Sah--Noyce--Shockley type \cite{sah1957}.
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_diode_fit.pdf}
+\caption{Forward characteristics of the three benchmark diodes at 300 K and the residuals of the Lambert $W$ least-squares fit. (a) Measured current (points) and fitted characteristic (lines) on a logarithmic current axis. (b) Relative residual of the fit above $10\ \mu$A. The residual stays within about 10\% over most of the fitted range and grows at the low-current end, where the shunt path and the saturation current compete.}
+\label{fig:diode_fit}
+\end{figure*}
+
+The three estimators were applied to each device and scored against the ground truth of Table~\ref{tab:groundtruth}. The extracted parameters, their percentage errors, the root-mean-square residual, and the runtime are collected in Tables~\ref{tab:diode_results} and~\ref{tab:diode_rmse}.
+
+\begin{table*}[t]
+\caption{Diode parameter extraction at 300 K. Percentage errors are measured against the known ground truth of Table~\ref{tab:groundtruth}. RMSE is the root-mean-square residual of the reconstructed characteristic against the filtered observations. Runtime is wall-clock on a single CPU core.}
+\centering
+\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Device} & \textbf{Method} & $\eta$ & \textbf{$\eta$ err} & $R_s\ (\Omega)$ & \textbf{$R_s$ err} & $I_s\ (\mathrm{A})$ & \textbf{$I_s$ err} \\
+\midrule
+\multirow{3}{*}{1N4007 (Si)}
+ & Cheung--Cheung & $1.435$ & $-1.0\%$ & $0.609$ & $+5.0\%$ & $1.04\times10^{-9}$ & $-13.6\%$ \\
+ & Lambert $W$ (LM) & $1.423$ & $-1.9\%$ & $0.597$ & $+3.0\%$ & $8.82\times10^{-10}$ & $-26.5\%$ \\
+ & Gradient (PyTorch) & $1.340$ & $-7.6\%$ & $2.227$ & $+284\%$ & $4.41\times10^{-9}$ & $+267\%$ \\
+\midrule
+\multirow{3}{*}{1N34A (Ge)}
+ & Cheung--Cheung & $1.139$ & $-0.9\%$ & $1.413$ & $-0.5\%$ & $2.21\times10^{-6}$ & $-7.7\%$ \\
+ & Lambert $W$ (LM) & $1.112$ & $-3.3\%$ & $1.456$ & $+2.6\%$ & $1.84\times10^{-6}$ & $-23.4\%$ \\
+ & Gradient (PyTorch) & $0.900$ & $-21.7\%$ & $1.988$ & $+40.0\%$ & $6.32\times10^{-7}$ & $-73.7\%$ \\
+\midrule
+\multirow{3}{*}{1N5819 (Schottky)}
+ & Cheung--Cheung & $1.077$ & $+2.6\%$ & $0.173$ & $-4.1\%$ & $1.01\times10^{-6}$ & $+19.1\%$ \\
+ & Lambert $W$ (LM) & $1.092$ & $+4.0\%$ & $0.176$ & $-2.0\%$ & $1.32\times10^{-6}$ & $+55.6\%$ \\
+ & Gradient (PyTorch) & $0.900$ & $-14.3\%$ & $0.223$ & $+24.2\%$ & $2.84\times10^{-7}$ & $-66.5\%$ \\
+\bottomrule
+\end{tabular}
+\label{tab:diode_results}
+\end{table*}
+
+\begin{table}[t]
+\caption{Reconstruction quality and runtime. RMSE is in amperes against the filtered observations and the shunt resistance in ohms, reported only where the estimator retrieves it. Runtime is wall-clock milliseconds on a single CPU core.}
+\centering
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Device} & \textbf{Method} & \textbf{RMSE} & \textbf{$R_{sh}$} & \textbf{ms} \\
+\midrule
+\multirow{3}{*}{1N4007}
+ & Cheung & n/a & n/a & $2.17$ \\
+ & Lambert $W$ & $1.48\times10^{-4}$ & $1.39\times10^{5}$ & $11.40$ \\
+ & Gradient & $1.83\times10^{-2}$ & $9.26\times10^{8}$ & $1607.9$ \\
+\midrule
+\multirow{3}{*}{1N34A}
+ & Cheung & n/a & n/a & $1.25$ \\
+ & Lambert $W$ & $1.47\times10^{-4}$ & $1.71\times10^{5}$ & $7.22$ \\
+ & Gradient & $2.48\times10^{-3}$ & $1.22\times10^{4}$ & $354.4$ \\
+\midrule
+\multirow{3}{*}{1N5819}
+ & Cheung & n/a & n/a & $1.02$ \\
+ & Lambert $W$ & $1.37\times10^{-3}$ & $7.86\times10^{10}$ & $8.41$ \\
+ & Gradient & $1.97\times10^{-2}$ & $2.85\times10^{4}$ & $347.9$ \\
+\bottomrule
+\end{tabular}
+\label{tab:diode_rmse}
+\end{table}
+
+Three findings follow from the single-draw comparison, and the Monte Carlo in Section~\ref{sec:montecarlo} revises two of them.
+
+The Cheung--Cheung construction is the most accurate estimator of the ideality factor on this draw. It recovers $\eta$ to within 2.6\% on all three devices and to within 1\% on the germanium diode. Its series resistance is within 5\% on all three devices, although the least-squares fit is closer on the silicon and Schottky devices. The construction performs well because it differentiates the explicit forward law and regresses against current, which targets the high-bias region where $R_s$ sets the slope and where the recombination contribution has saturated. Its saturation current is also the best of the three on all three devices, within 8 to 19\%, because the auxiliary function $H(I)$ of \eqref{eq:cheung2} uses the full forward branch rather than a single low-bias point.
+
+The Lambert $W$ least-squares fit reconstructs the characteristic most faithfully. Its root-mean-square residual is $1.5 \times 10^{-4}$ A for the silicon and germanium devices, one to two orders of magnitude below the gradient path and at the level of the injected noise. Its series resistance is within 3\% on all three devices. Its ideality factor is within 4\%. Its weakness is the saturation current, which carries a 23 to 56\% error, and the shunt resistance, which is recovered as anywhere from $10^5$ to $10^{11}\ \Omega$ against true values of $10^5$ to $10^7\ \Omega$. This is the identifiability problem predicted by the photovoltaic literature \cite{ortizconde2002,humada2016}. The saturation current and the shunt resistance both control the low-current end of a single forward sweep, so the likelihood surface is flat along the direction that trades one against the other, and the optimiser settles anywhere along that valley. The small residual coexists with a poor $I_s$ because many $(I_s, R_{sh})$ pairs reproduce the same curve. Resolving them requires dedicated reverse-bias data, which the forward sweep alone does not supply.
+
+The gradient inversion is the least accurate on isolated curves. For the germanium and Schottky devices the ideality factor saturates at the lower bound of 0.9, which is the clamp imposed for numerical stability. The optimiser was driven to the edge of the physical range and did not converge to an interior optimum. Its series resistance is overestimated by 24 to 284\%, and its residual is one to two orders of magnitude worse than least squares. The cause is the hybrid loss of \eqref{eq:loss}. The logarithmic term is unbounded as the predicted current approaches zero in reverse bias, and the normalised linear term is dominated by the largest forward points, so the gradient signal that should refine $R_s$ and $\eta$ in the exponential region is swamped. With 350 steps at a fixed learning rate and no schedule, the optimiser does not have the conditioning to resolve a four-parameter surface that least squares traverses directly through its Jacobian. The gradient path is retained because it is differentiable and batchable, which matters when thousands of curves must be inverted simultaneously, but for a single characteristic it offers no accuracy advantage.
+
+The runtime ordering in Table~\ref{tab:diode_rmse} reinforces the point. On a single CPU core the analytical Cheung--Cheung construction completes in roughly one to two milliseconds, the Lambert $W$ least-squares fit in seven to eleven milliseconds, and the gradient inversion in 350 to 1600 milliseconds. The gradient path is the slowest by two to three orders of magnitude on this hardware because it pays for iterative optimisation and, without a GPU, for tensor overhead on small arrays. Its throughput advantage only materialises under batched GPU evaluation, which is outside the scope of the single-curve benchmarks reported here.
+
+The extracted ideality factors carry a physical reading through the Sah--Noyce--Shockley picture \cite{sah1957}. An ideality factor of unity corresponds to current carried entirely by diffusion of injected minority carriers in the neutral regions, while a factor of two corresponds to current dominated by recombination through traps in the space-charge region. A measured factor between the two indicates a mixture whose weighting depends on bias. The Schottky rectifier returns $\eta \approx 1.05$ to $1.09$, the closest to the diffusion limit, as expected for a majority-carrier contact whose depletion region is thin \cite{rhoderick1978,cowley1965}. The germanium point-contact diode returns $\eta \approx 1.11$ to $1.14$, also near-ideal, consistent with a narrow-gap material whose high intrinsic concentration keeps the space-charge recombination current small relative to the diffusion current. The silicon rectifier returns $\eta \approx 1.42$ to $1.44$, between the two limits, which signals a substantial recombination contribution at the measurement bias. The three estimators agree on this ordering, and the ordering matches the device physics independently of the fitting route.
+
+\subsection{Barrier height and the Norde cross-check}
+\label{sec:results_barrier}
+
+The saturation current is useful only if it is read back into a physical quantity. Three constructions do that on the forward sweep alone, and all three need the thermionic-emission prefactor. Writing $A$ for the junction area and $A^\ast$ for the effective Richardson constant, a barrier may be defined from an extracted saturation current as
+\begin{equation}
+\phi_b(I_s) = \frac{k_B T}{q} \ln\!\left( \frac{A A^\ast T^2}{I_s} \right),
+\label{eq:phi_from_is}
+\end{equation}
+and Cheung's auxiliary function is more usefully written in the normalised form
+\begin{equation}
+H(I) = V - \eta V_t \ln\!\left( \frac{I}{A A^\ast T^2} \right) = \eta \phi_b + I R_s ,
+\label{eq:cheung_h_phi}
+\end{equation}
+whose slope is $R_s$ and whose intercept divided by $\eta$ is $\phi_b$. The third construction is the Norde function of \eqref{eq:norde}, evaluated through \eqref{eq:norde_params} at its own minimum. All three were run on the identical filtered forward branch with $A = 10^{-4}\ \mathrm{cm^2}$, $A^\ast = 3.2\ \mathrm{A\,cm^{-2}\,K^{-2}}$ for the two silicon devices and $1.6\ \mathrm{A\,cm^{-2}\,K^{-2}}$ for the germanium one \cite{sze2006,rhoderick1978}, and with $\gamma = 2$, the smallest integer exceeding the ideality factor of every device. Every barrier shifts by $V_t \ln A$, which is 26 meV per decade of assumed area, so a factor-of-ten error in the area moves the barrier by about as much as the routes move it relative to one another. The comparison between constructions is unaffected because the shift is common. Figure~\ref{fig:barrier} shows the two graphical constructions, Figure~\ref{fig:barrier_results} shows the barrier heights and series-resistance errors they imply, and Table~\ref{tab:barrier} collects the numbers.
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_barrier.pdf}
+\caption{Barrier constructions on the same forward sweep. (a) Norde function $F(V)$ of \eqref{eq:norde} for the three devices, with the minimum marked. (b) Cheung $H(I)$ of \eqref{eq:cheung_h_phi} for the silicon rectifier with its linear regression; the slope is $R_s$ and the intercept divided by $\eta$ is the barrier.}
+\label{fig:barrier}
+\end{figure*}
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_barrier_results.pdf}
+\caption{Barrier height and series resistance from the same forward sweep. (a) Barrier height from \eqref{eq:phi_from_is}, from the $H(I)$ intercept, and from the Norde minimum. The dashed rule is the built-in potential $qV_{bi} = 0.753$ eV of the drift--diffusion solution of Section~\ref{sec:results_dd}, the only reference quantity available for a P--N junction rather than a metal--semiconductor contact. (b) Series resistance returned by the Cheung $H(I)$ regression and by the Norde minimum, as a percentage of the ground truth.}
+\label{fig:barrier_results}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Barrier height and series resistance from the graphical constructions on the same forward sweep, with $A = 10^{-4}\ \mathrm{cm^2}$, $\gamma = 2$, and the Richardson constants of \cite{sze2006}. The $H(I)$ rows are the regression of panel (b) of Figure~\ref{fig:barrier}; the noiseless row repeats it on the generator's own trace, which separates model-form error from noise. Ground-truth series resistances are 0.58, 1.42, and $0.18\ \Omega$.}
+\centering
+\footnotesize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Device} & \textbf{Construction} & $\phi_b$ (eV) & \textbf{$R_s$ ($\Omega$)} & \textbf{$R_s$ err} & \textbf{$V_0$ (V)} & \textbf{$I(V_0)$ (mA)} & \textbf{$R^2$} \\
+\midrule
+\multirow{7}{*}{1N4007 (Si)}
+ & $\phi_b(I_s)$ from Cheung $I_s$ & $0.622$ & n/a & n/a & n/a & n/a & n/a \\
+ & $\phi_b(I_s)$ from Lambert $W$ $I_s$ & $0.626$ & n/a & n/a & n/a & n/a & n/a \\
+ & $\phi_b(I_s)$ from gradient $I_s$ & $0.584$ & n/a & n/a & n/a & n/a & n/a \\
+ & $dV/d(\ln I)$ slope of \eqref{eq:cheung1} & n/a & $0.609$ & $+5.1\%$ & n/a & n/a & n/a \\
+ & $H(I)$ of \eqref{eq:cheung_h_phi} & $0.620$ & $0.621$ & $+7.0\%$ & n/a & n/a & $0.987$ \\
+ & $H(I)$ on the noiseless trace & $0.620$ & $0.618$ & $+6.6\%$ & n/a & n/a & n/a \\
+ & Norde minimum & $0.799$ & $0.658$ & $+13.4\%$ & $0.640$ & $22.2$ & n/a \\
+\midrule
+\multirow{7}{*}{1N34A (Ge)}
+ & $\phi_b(I_s)$ from Cheung $I_s$ & $0.406$ & n/a & n/a & n/a & n/a & n/a \\
+ & $\phi_b(I_s)$ from Lambert $W$ $I_s$ & $0.410$ & n/a & n/a & n/a & n/a & n/a \\
+ & $\phi_b(I_s)$ from gradient $I_s$ & $0.438$ & n/a & n/a & n/a & n/a & n/a \\
+ & $dV/d(\ln I)$ slope of \eqref{eq:cheung1} & n/a & $1.413$ & $-0.5\%$ & n/a & n/a & n/a \\
+ & $H(I)$ of \eqref{eq:cheung_h_phi} & $0.408$ & $1.379$ & $-2.9\%$ & n/a & n/a & $0.960$ \\
+ & $H(I)$ on the noiseless trace & $0.407$ & $1.391$ & $-2.1\%$ & n/a & n/a & n/a \\
+ & Norde minimum & $0.433$ & $1.473$ & $+3.7\%$ & $0.281$ & $15.1$ & n/a \\
+\midrule
+\multirow{7}{*}{1N5819 (Schottky)}
+ & $\phi_b(I_s)$ from Cheung $I_s$ & $0.444$ & n/a & n/a & n/a & n/a & n/a \\
+ & $\phi_b(I_s)$ from Lambert $W$ $I_s$ & $0.437$ & n/a & n/a & n/a & n/a & n/a \\
+ & $\phi_b(I_s)$ from gradient $I_s$ & $0.477$ & n/a & n/a & n/a & n/a & n/a \\
+ & $dV/d(\ln I)$ slope of \eqref{eq:cheung1} & n/a & $0.173$ & $-4.1\%$ & n/a & n/a & n/a \\
+ & $H(I)$ of \eqref{eq:cheung_h_phi} & $0.447$ & $0.167$ & $-7.1\%$ & n/a & n/a & $0.973$ \\
+ & $H(I)$ on the noiseless trace & $0.446$ & $0.169$ & $-6.1\%$ & n/a & n/a & n/a \\
+ & Norde minimum & $0.462$ & $0.175$ & $-2.5\%$ & $0.349$ & $136$ & n/a \\
+\bottomrule
+\end{tabular}
+\label{tab:barrier}
+\end{table*}
+
+The first result is that two of the three barrier routes are not independent. The $H(I)$ intercept divided by $\eta$ returns 0.620, 0.408, and $0.447$ eV against the 0.622, 0.406, and $0.444$ eV that the same construction's saturation current gives through \eqref{eq:phi_from_is}. The agreement to better than 2 meV is not a confirmation. It is an identity, because $H(I)$ and $I_s$ are one regression with its intercept expressed in two different units. Reporting them as two cross-checks would double count one degree of information. The only independent barrier estimate in Table~\ref{tab:barrier} is Norde's, and on the Schottky rectifier the two independent families differ by 15 meV, or 0.6 thermal voltages, which is a fair statement of the precision available from a single forward sweep.
+
+The second result is that Cheung's two constructions are not equally good, and the less-used one is the worse one. The $H(I)$ slope gives $R_s$ to $+7.0$, $-2.9$, and $-7.1$\% on the three devices, while the $dV/d(\ln I)$ slope of \eqref{eq:cheung1} gives it to $+5.1$, $-0.5$, and $-4.1$\% on the identical trace. The derivative construction wins on all three devices. The ordering is structural rather than a noise effect, because rerunning the $H(I)$ regression on the generator's noiseless characteristic returns $+6.6$, $-2.1$, and $-6.1$\% on the three devices, which are the same errors to within a fraction of a percent. Equation \eqref{eq:cheung_h_phi} is exactly linear in $I$ only for a single exponential with one series resistor. The benchmark characteristic also carries a shunt path and an ideality factor above unity, so the fitted slope is a secant drawn through a curve. The two Cheung slopes should not be averaged or traded against one another, because one of them is demonstrably biased.
+
+The Norde construction sits between the two Cheung routes and its error tracks the assumption the method makes about itself. Its resistance is $+13.4$\% on the silicon rectifier, $+3.7$\% on the germanium diode, and $-2.5$\% on the Schottky device, so it is the best of the graphical family only on the device for which it was designed, where $\eta$ is closest to unity. Equation \eqref{eq:norde_params} makes $R_s$ proportional to $\gamma - \eta$, which is 0.55 for the silicon rectifier against 0.85 for germanium and 0.95 for the Schottky rectifier. A fixed absolute error in the minimising current is therefore divided by the smallest number exactly where the method's premise fails worst. The minima sit at 0.640, 0.281, and $0.349$ V at forward currents of 22, 15, and $136$ mA, a spread of nearly an order of magnitude in $I(V_0)$. The construction is better regarded as a barrier estimator than as a resistance estimator, because the resistance is read from one point of the curve while the barrier is read from the value of a smooth function at its minimum.
+
+The barrier columns need a more careful reading than the resistance columns, because only one of the three devices is a metal--semiconductor contact. For the Schottky rectifier the routes give 0.437 to $0.477$ eV, a spread of 40 meV dominated by the identifiability of $I_s$ established in Section~\ref{sec:results_diode} rather than by the choice of graphical construction. A barrier of that magnitude is the expected value for a silicon rectifier of this class \cite{rhoderick1978,cowley1965,sze2006}. For the two P--N junctions there is no barrier to recover. The saturation current of a junction is set by minority-carrier diffusion and by $n_i^2$, not by thermionic emission over an interface, so \eqref{eq:phi_from_is} returns a formal quantity whose sensible comparator is the built-in potential. For the silicon rectifier the drift--diffusion solution of Section~\ref{sec:results_dd} gives $qV_{bi} = 0.753$ eV. The prefactor routes give 0.584 to $0.626$ eV and Norde gives $0.799$ eV, so the terminal constructions bracket the internal potential from below by 17 to 22\% and from above by 6\%. The ordering is systematic. The prefactor estimate is low because a junction's saturation current carries a recombination component that a pure thermionic expression misreads as a smaller barrier, and the Norde estimate is high because it is read at 0.64 V, deep in the series-resistance-dominated end of the branch where the applied bias approaches the built-in potential. Neither is a measurement of $V_{bi}$, and a terminal characteristic constrains the internal potential only loosely. That is the gap the space-charge solution of Section~\ref{sec:results_dd} exists to close.
+
+
+\subsection{Temperature dependence and thermal bandgap}
+\label{sec:results_thermal}
+
+Figure~\ref{fig:thermal} collects the two thermal regressions. Figure~\ref{fig:varshni} shows the Varshni shrinkage of the gap and the extracted gaps against their true values. The forward characteristic of the silicon rectifier shifts to lower voltage at fixed current as temperature rises, with a coefficient of roughly $-2$ mV/K, because the saturation current grows faster than the thermal voltage. The complete reverse-current series is tabulated in Appendix~\ref{app:data}.
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_thermal.pdf}
+\caption{Thermal bandgap routes. (a) Germanium wafer resistivity in Arrhenius form, $\ln \rho$ against $1000/T$, in the intrinsic regime. The regression gives $0.671$ eV with $R^2 = 0.9997$. (b) 1N4007 reverse-current Arrhenius plot, $\ln(I_s/T^3)$ against $1000/T$. The apparent gap is $0.646$ eV because the fixed-bias reverse reading is limited by shunt conductance.}
+\label{fig:thermal}
+\end{figure*}
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_thermal_varshni.pdf}
+\caption{Varshni shrinkage and extracted gaps. (a) Varshni bandgap shrinkage $E_g(T) = E_g(0) - \alpha T^2/(T+\beta)$ for silicon and germanium, with the germanium fit range shaded. (b) Extracted gaps with propagated uncertainties, joined by horizontal connectors to the generating values, which are marked by vertical ticks.}
+\label{fig:varshni}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Bandgap extraction by route. The first three rows are bulk samples and the last is the 1N4007 silicon rectifier. The error is taken against the ground-truth gap of the generating model, which for the silicon Arrhenius row is the Varshni zero-temperature value.}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Material} & \textbf{Route} & $E_g$ (eV) & $R^2$ & \textbf{err} \\
+\midrule
+Ge & Four-probe $\ln\rho$ & $0.671\pm0.003$ & $0.9997$ & $+0.9\%$ \\
+GaAs & Tauc $(\alpha h\nu)^2$ & $1.411\pm0.031$ & $0.760$ & $-0.9\%$ \\
+Si & Tauc $(\alpha h\nu)^{1/2}$ & $1.164\pm0.027$ & $0.934$ & $+3.9\%$ \\
+1N4007 & Arrhenius $\ln I_s/T^3$ & $0.646\pm0.103$ & $0.867$ & $-44.6\%$ \\
+\bottomrule
+\end{tabular}
+\label{tab:bandgap}
+\end{table}
+
+The four-probe resistivity route is the strongest thermal result. It recovers the germanium gap as $0.671 \pm 0.003$ eV against a true value of $0.665$ eV, an error of 0.9\%, with a coefficient of determination of $0.9997$. The linearity is excellent because the resistivity in the intrinsic regime obeys \eqref{eq:rho_arrhenius} cleanly and the 2.5\% multiplicative noise averages out over fourteen temperature points. The small positive bias is consistent with a residual weak temperature dependence of the mobility that \eqref{eq:rho_arrhenius} neglects by absorbing it into $\rho_0$.
+
+The Arrhenius route on the silicon reverse current fails, and the failure is the most physically informative result in this section. It returns $0.646 \pm 0.103$ eV against the Varshni zero-temperature silicon gap of $1.166$ eV, an error of 45\%, with $R^2 = 0.867$ and an uncertainty almost as large as the value itself. The cause is identifiable from the generating model. The temperature series records the magnitude of the reverse current at a fixed bias of $-1.5$ V and treats it as the saturation current. The true saturation current of the 1N4007 at 300 K is $1.2$ nA, while the shunt conductance alone passes $1.5\ \mathrm{V} / 25\ \mathrm{M}\Omega = 60$ nA at that bias, fifty times larger. The measured reverse current is therefore dominated by ohmic shunt leakage, not by the diffusion saturation current, and \eqref{eq:is_arrhenius} does not apply to it. The regression tracks the weak temperature dependence of the shunt path, which masquerades as a small activation energy and yields an apparent gap far below the true one.
+
+This negative result is reported in full because it is the systematic error the framework is meant to expose. The correct procedure is to fit the complete forward and reverse characteristic with the Lambert $W$ model, which separates $I_s$ from $R_{sh}$ by construction, and only then to apply the Arrhenius extrapolation to the fitted saturation current rather than to a raw fixed-bias reading. A reverse-current thermometer is unreliable whenever the shunt path conducts more than the junction, which is the common case for high-resistance silicon rectifiers measured at moderate reverse bias.
+
+\subsection{Optical bandgap and electroluminescence}
+\label{sec:results_optical}
+
+Figure~\ref{fig:optical} shows the direct and indirect Tauc constructions, the light-emitting-diode knee-voltage regression, and the residuals of that regression. Panel (a) is the direct allowed construction for gallium arsenide, $(\alpha h\nu)^2$ against $h\nu$. Panel (b) is the indirect allowed construction for silicon, $(\alpha h\nu)^{1/2}$ against $h\nu$; the sub-gap shelf below 1.12 eV is omitted from the plot and from the fit. Panels (c) and (d) show the knee voltage against inverse wavelength and the residuals for the five emitters.
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_optical.pdf}
+\caption{Optical and electroluminescent bandgap extraction. (a) Direct allowed Tauc construction $(\alpha h\nu)^2$ against $h\nu$ for gallium arsenide, with the fitted window and the extrapolated intercept at $1.411 \pm 0.031$ eV. (b) Indirect allowed Tauc construction $(\alpha h\nu)^{1/2}$ against $h\nu$ for silicon, giving $1.164 \pm 0.027$ eV. (c) Knee voltage of five light-emitting diodes against inverse wavelength. The slope is $hc/q = 1240.1$ V nm. (d) Residuals of the knee-voltage regression in millivolts.}
+\label{fig:optical}
+\end{figure*}
+
+The optical routes are accurate but their quality differs by transition type. The indirect silicon construction returns $1.164 \pm 0.027$ eV against a true value of $1.120$ eV, an error of 3.9\%, with $R^2 = 0.934$. The direct gallium arsenide construction returns $1.411 \pm 0.031$ eV against $1.424$ eV, an error of only 0.9\%, but with a much poorer $R^2 = 0.760$. The contrast is informative. The indirect transition has a broad, gently curving $(\alpha h\nu)^{1/2}$ region that the automated steepest-slope window captures well, giving a clean linear fit but a small positive bias from the sub-gap Urbach tail \cite{urbach1953,makula2018}. The direct transition has a sharp rise that the window straddles imperfectly, so the linear portion is short and the fit is noisier, yet the extrapolated intercept lands close to truth because the steep slope makes the intercept robust. The lesson is that $R^2$ alone is not a sufficient quality metric for a Tauc construction. The intercept can be accurate even when the linearity statistic is mediocre, and the window criterion deserves the scrutiny that Maku{\l}a and co-workers gave it \cite{makula2018} and that recent comparisons of Tauc and tangent methods have reinforced \cite{zeng2026,vanini2026}.
+
+The electroluminescent route is summarised in Table~\ref{tab:led} and plotted in Figure~\ref{fig:optical}(c). The knee voltages of the five emitters, spanning red at 650 nm to ultraviolet gallium nitride at 395 nm, were regressed against inverse wavelength following \eqref{eq:led}.
+
+\begin{table}[t]
+\caption{Light-emitting diode electroluminescence data and the Planck-constant regression. The knee voltage is linear in inverse wavelength with slope $hc/q$.}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Colour} & $\lambda$ (nm) & $h\nu$ (eV) & $V_k$ (V) & $E_g^{\text{ref}}$ (eV) \\
+\midrule
+Red & $650$ & $1.907$ & $1.82$ & $1.907$ \\
+Amber & $590$ & $2.101$ & $2.01$ & $2.101$ \\
+Green & $525$ & $2.361$ & $2.28$ & $2.361$ \\
+Blue & $465$ & $2.666$ & $2.58$ & $2.666$ \\
+UV (GaN) & $395$ & $3.139$ & $3.05$ & $3.138$ \\
+\bottomrule
+\end{tabular}
+\label{tab:led}
+\end{table}
+
+The regression is essentially exact, with $R^2 = 0.99994$. The slope is $1240.1\ \mathrm{V\,nm}$ against the accepted $hc/q = 1239.84\ \mathrm{V\,nm}$, and the intercept is $-0.088$ V, which is the offset $\Phi/q$ of \eqref{eq:led}. Converting the slope through $h = \text{slope} \cdot q / c$ gives
+\begin{equation}
+h = (6.627 \pm 0.003) \times 10^{-34}\ \mathrm{J\,s},
+\label{eq:h_result}
+\end{equation}
+which agrees with the CODATA recommended value \cite{tiesinga2021} of $6.62607015 \times 10^{-34}\ \mathrm{J\,s}$ to 0.02\%. The statistical uncertainty of \eqref{eq:h_result} is small because the five knee voltages are nearly collinear in inverse wavelength. The realistic uncertainty is dominated not by the fit but by the definition of the knee voltage itself, which is why the offset $\Phi$ is nonzero. The result confirms the relation between the turn-on bias and the emitted photon energy and shows that the knee voltage of a light emitter is a usable, if approximate, proxy for its gap once the offset is calibrated \cite{holonyak1962,nakamura1994,craford2000}. Recent numerical work on InGaN micro-LED structures shows that extraction efficiency depends strongly on wavelength and device geometry \cite{onwukaeme2026}, so a single knee-voltage offset should not be expected to transfer unchanged between emitter designs.
+
+
+\subsection{Carrier statistics, mobility, and junction electrostatics}
+\label{sec:results_carriers}
+
+Figure~\ref{fig:junction} shows the carrier statistics and the depletion field of the abrupt junction. Panel (a) traces the free-electron density of silicon against temperature for a donor density of $10^{16}\ \mathrm{cm^{-3}}$, together with the intrinsic concentration. Panel (b) shows the depletion field, with a peak of $46.0$ kV/cm and a total depletion width of $0.327\ \mu$m. The built-in potential of $0.753$ V follows from \eqref{eq:vbi} and is reported in Table~\ref{tab:dd}.
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_junction.pdf}
+\caption{Carrier statistics and junction electrostatics for silicon. (a) Free-electron density $n$ and intrinsic concentration $n_i$ against temperature at $N_d = 10^{16}\ \mathrm{cm^{-3}}$, across freeze-out, extrinsic exhaustion, and the intrinsic transition. (b) Depletion field, with a peak of $46.0$ kV/cm and a total depletion width of $0.327\ \mu$m.}
+\label{fig:junction}
+\end{figure*}
+
+The computed carrier densities reproduce the three regimes quantitatively. At 50 K the free-electron density is $5.0 \times 10^{14}\ \mathrm{cm^{-3}}$, three orders of magnitude below the doping, the signature of freeze-out in which only a fraction of the donors are ionised against an ionisation energy of 45 meV for phosphorus in silicon. At 300 K the density is $9.4 \times 10^{15}\ \mathrm{cm^{-3}}$, essentially the full doping, which is the exhaustion regime. At 800 K it rises to $1.0 \times 10^{17}\ \mathrm{cm^{-3}}$, an order of magnitude above the doping, as the intrinsic concentration overtakes it. The intrinsic concentration at 300 K from \eqref{eq:ni} is $8.8 \times 10^{9}\ \mathrm{cm^{-3}}$, at the low end of the accepted range \cite{sproul1991}. The Fermi level moves from just below the conduction-band edge at low temperature, through a position near the donor level in the extrinsic regime, down toward mid-gap as temperature rises, which is the trajectory predicted by charge neutrality \cite{brown1962,herring1958}.
+
+The same carrier module computes the electron mobility from \eqref{eq:matthiessen} by combining the lattice and impurity contributions. Table~\ref{tab:mobility} lists the result for silicon at a donor density of $10^{16}\ \mathrm{cm^{-3}}$. The lattice mobility falls monotonically as $T^{-3/2}$, from $7275$ cm$^2$V$^{-1}$s$^{-1}$ at 100 K to $495$ at 600 K, while the impurity mobility rises as $T^{+3/2}$, from $2309$ to $33941$ over the same range. The combined mobility passes through a maximum near 150 K at roughly $2050$ cm$^2$V$^{-1}$s$^{-1}$, which is the temperature at which the two scattering rates are equal. Below that temperature impurity scattering dominates; above it phonon scattering dominates \cite{conwell1950,brooks1955,herring1958}. At 300 K the combined value is $1254$ cm$^2$V$^{-1}$s$^{-1}$, slightly below the lattice-only reference of $1400$ because ionised-impurity scattering removes a small fraction of the mobility even at room temperature for this doping. The crossover and the room-temperature reduction are reproduced quantitatively, which confirms that the mobility model is consistent with the carrier statistics that feed the conductivity and therefore the four-probe resistivity analysis of Section~\ref{sec:results_thermal}.
+
+\begin{table}[t]
+\caption{Silicon electron mobility against temperature at a donor density of $10^{16}\ \mathrm{cm^{-3}}$, from Matthiessen's rule \eqref{eq:matthiessen}. The lattice term falls as $T^{-3/2}$, the impurity term rises as $T^{+3/2}$, and the combined mobility peaks near 150 K at the crossover.}
+\centering
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$T$ (K) & $\mu_L$ & $\mu_I$ & $\mu_{\text{total}}$ (cm$^2$V$^{-1}$s$^{-1}$) \\
+\midrule
+100 & 7275 & 2309 & 1753 \\
+150 & 3960 & 4243 & 2048 \\
+200 & 2572 & 6532 & 1845 \\
+300 & 1400 & 12000 & 1254 \\
+400 & 909 & 18475 & 867 \\
+500 & 651 & 25820 & 635 \\
+600 & 495 & 33941 & 488 \\
+\bottomrule
+\end{tabular}
+\label{tab:mobility}
+\end{table}
+
+\subsection{Equilibrium junction and drift--diffusion}
+\label{sec:results_dd}
+
+The equilibrium quantities computed from \eqref{eq:vbi} to \eqref{eq:emax} are collected in Table~\ref{tab:dd}. The junction is modelled with an acceptor density of $10^{17}\ \mathrm{cm^{-3}}$ on the p-side, a donor density of $10^{16}\ \mathrm{cm^{-3}}$ on the n-side, an intrinsic concentration of $1.5 \times 10^{10}\ \mathrm{cm^{-3}}$, and a silicon permittivity of $11.7\,\varepsilon_0$, over a four-micron domain resolved on three hundred nodes. The intrinsic concentration is taken at the upper end of the accepted range rather than at the $8.8 \times 10^{9}\ \mathrm{cm^{-3}}$ returned by the effective-mass model of Section~\ref{sec:results_carriers}; the two choices shift $V_{bi}$ by 27 mV, which is within the spread of published values and does not affect the estimator comparisons.
+
+\begin{table}[t]
+\caption{Equilibrium junction quantities from the depletion approximation, computed for $N_a = 10^{17}\ \mathrm{cm^{-3}}$, $N_d = 10^{16}\ \mathrm{cm^{-3}}$, $n_i = 1.5\times10^{10}\ \mathrm{cm^{-3}}$, and $T = 300$ K.}
+\centering
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} \\
+\midrule
+Built-in potential $V_{bi}$ & $0.753$ V \\
+Total depletion width $W$ & $0.327\ \mu$m \\
+\quad p-side width $x_p$ & $0.030\ \mu$m \\
+\quad n-side width $x_n$ & $0.298\ \mu$m \\
+Peak field $\mathcal{E}_{\max}$ & $46.0$ kV/cm \\
+\bottomrule
+\end{tabular}
+\label{tab:dd}
+\end{table}
+
+The built-in potential of $0.753$ V is the expected value for a silicon junction with this doping asymmetry and an intrinsic concentration of $1.5 \times 10^{10}\ \mathrm{cm^{-3}}$. The depletion width of $0.327\ \mu$m extends almost entirely into the lightly doped n-side, with $x_n = 0.298\ \mu$m against $x_p = 0.030\ \mu$m, in the ten-to-one ratio set by the inverse doping ratio, as \eqref{eq:wdep} requires. The peak field of $46.0$ kV/cm at the metallurgical junction is consistent with the potential drop across the depletion width. The field profile is continuous and symmetric about the junction and falls to zero at both depletion edges, and the potential rises monotonically from the p-side to the n-side. Both are qualitative signatures of a correct self-consistent solution \cite{scharfetter1969,gummel1964,selberherr1984}. These internal quantities are not directly observable in the terminal characteristic, but they confirm that the doping and gap parameters used to generate the benchmark are mutually consistent with the junction physics that the terminal fits recover.
+
+\subsection{Cross-method consistency}
+
+The bandgap values recovered by the independent routes are mutually consistent where the underlying assumption of each route holds, and they expose the assumption where it fails. The four-probe germanium gap of $0.671$ eV and the Varshni zero-temperature germanium gap of $0.744$ eV differ by the expected amount once the extrapolation target is accounted for, since the four-probe regression over 303 to 433 K returns an effective gap nearer the middle of that range than the zero-temperature limit. The optical gallium arsenide gap of $1.411$ eV agrees with the Varshni room-temperature value of $1.42$ eV to within one percent. The optical silicon gap of $1.164$ eV sits between the Varshni room-temperature value of $1.12$ eV and the zero-temperature value of $1.166$ eV, consistent with an indirect Tauc construction that is biased upward by the Urbach tail. The electroluminescent route reproduces the emitter gaps to within the calibration offset. The single discordant value is the silicon Arrhenius gap of $0.646$ eV, and Section~\ref{sec:results_thermal} identifies shunt contamination as the cause rather than any defect in the Arrhenius formalism itself.
+
+\subsection{Sensitivity and robustness}
+\label{sec:sensitivity}
+
+Two further tests establish how much of the reported error is intrinsic to the estimators and how much is driven by analysis choices and noise. The first varies the current threshold that the Cheung--Cheung construction uses to select the forward branch. The second varies the noise level injected into a freshly generated characteristic and refits with the Lambert $W$ least-squares estimator.
+
+Table~\ref{tab:cheung_sens} reports the Cheung--Cheung result for the 1N4007 as the threshold is swept over three decades, from $1\ \mu$A to $1$ mA. The ideality factor moves only from $1.437$ to $1.415$ and the series resistance only from $0.609$ to $0.614\ \Omega$ across the entire range, so both are essentially insensitive to where the forward window is opened. This is a meaningful robustness result, because the subjective choice of the analysis window is the weakness of the graphical regression the construction replaces. The saturation current is more sensitive, falling from $1.07\times10^{-9}$ to $8.15\times10^{-10}$ A as the threshold rises, because a higher threshold excludes the low-bias points that anchor the intercept of $H(I)$ in \eqref{eq:cheung2}. The practical recommendation is to open the window low, near $1\ \mu$A, where the construction is stable in all three parameters and still excludes the shunt-dominated sub-microampere region.
+
+\begin{table}[t]
+\caption{Cheung--Cheung sensitivity to the forward-branch current threshold for the 1N4007. The ideality factor and series resistance are stable across three decades of threshold; the saturation current drifts as the intercept anchor points are excluded. Errors are against the ground truth of Table~\ref{tab:groundtruth}.}
+\centering
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{$I_{\min}$ (A)} & $\eta$ & $R_s\ (\Omega)$ & $I_s\ (\mathrm{A})$ & \textbf{$\eta$ err} & \textbf{$R_s$ err} \\
+\midrule
+$10^{-6}$ & $1.437$ & $0.609$ & $1.07\times10^{-9}$ & $-0.9\%$ & $+5.0\%$ \\
+$10^{-5}$ & $1.435$ & $0.609$ & $1.04\times10^{-9}$ & $-1.0\%$ & $+5.0\%$ \\
+$3\times10^{-5}$ & $1.433$ & $0.610$ & $1.02\times10^{-9}$ & $-1.1\%$ & $+5.1\%$ \\
+$10^{-4}$ & $1.426$ & $0.611$ & $9.34\times10^{-10}$ & $-1.7\%$ & $+5.4\%$ \\
+$3\times10^{-4}$ & $1.422$ & $0.612$ & $8.90\times10^{-10}$ & $-2.0\%$ & $+5.5\%$ \\
+$10^{-3}$ & $1.415$ & $0.614$ & $8.15\times10^{-10}$ & $-2.4\%$ & $+5.8\%$ \\
+\bottomrule
+\end{tabular}
+\label{tab:cheung_sens}
+\end{table}
+
+Table~\ref{tab:noise_sens} reports the Lambert $W$ least-squares fit as the injected proportional noise $\sigma$ is swept from zero to six percent on a single freshly generated characteristic per level. The noiseless row is the important one. At $\sigma = 0$ the estimator recovers the ideality factor and the series resistance exactly, with errors of $0.0$ percent, and the saturation current to within $0.9$ percent. This establishes that the estimator carries no intrinsic model bias. Every error reported in Table~\ref{tab:diode_results} is noise-driven rather than a defect in the Lambert $W$ formulation or the least-squares procedure. As noise is added the three parameters degrade at very different rates. The ideality factor and the series resistance remain within a few percent up to $\sigma = 0.015$ and within roughly eleven percent even at $\sigma = 0.06$. The saturation current falls from $-13$ percent at $\sigma = 0.005$ to $-86$ percent at $\sigma = 0.06$. The asymmetry is the identifiability problem made quantitative. The saturation current is set by the small-signal behaviour at low bias, which is where proportional noise has its largest relative effect and where the shunt path competes, so it is the first parameter to be lost as the data degrade. The series resistance, set by the high-current slope where the signal is largest, is the last to go. Section~\ref{sec:montecarlo} repeats this test over many independent realisations, which turns the observation into an estimator property rather than a feature of one seed.
+
+\begin{table}[t]
+\caption{Lambert $W$ least-squares robustness to injected proportional noise for the 1N4007, regenerated at each noise level, single realisation per level. At $\sigma = 0$ the estimator is exact, confirming the absence of model bias. The saturation current degrades far faster than the ideality factor or the series resistance, quantifying its weak identifiability under noise.}
+\centering
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\sigma$ & $\eta$ & $R_s\ (\Omega)$ & $I_s\ (\mathrm{A})$ & \textbf{$\eta$ err} & \textbf{$I_s$ err} \\
+\midrule
+$0.000$ & $1.451$ & $0.580$ & $1.21\times10^{-9}$ & $0.0\%$ & $+0.9\%$ \\
+$0.005$ & $1.438$ & $0.585$ & $1.04\times10^{-9}$ & $-0.9\%$ & $-13.0\%$ \\
+$0.015$ & $1.411$ & $0.596$ & $7.67\times10^{-10}$ & $-2.7\%$ & $-36.1\%$ \\
+$0.030$ & $1.371$ & $0.611$ & $4.73\times10^{-10}$ & $-5.4\%$ & $-60.6\%$ \\
+$0.060$ & $1.292$ & $0.642$ & $1.66\times10^{-10}$ & $-10.9\%$ & $-86.2\%$ \\
+\bottomrule
+\end{tabular}
+\label{tab:noise_sens}
+\end{table}
+
+Taken together the two tests sharpen the conclusion of Section~\ref{sec:results_diode}. The estimators are unbiased and the analysis choices are not the dominant error source. The dominant error source is noise acting on the weakly identifiable saturation current, and the remedy is better data in the low-current region, or a dedicated reverse-bias measurement, rather than a more elaborate fitting procedure.
+
+
+\subsection{Monte Carlo bias and variance of the estimators}
+\label{sec:montecarlo}
+
+The comparisons above answer the question of what the pipeline returns on a given dataset. They cannot answer the question that governs method selection, which is whether an agreement with the ground truth is a property of the estimator or a property of the seed. To separate the two, the whole extraction was repeated over independent noise realisations. Each device was regenerated from its ground-truth parameters with a fresh random seed at the same injected noise level, refitted with every estimator, and the signed percentage error recorded. Two hundred realisations were used for the Cheung--Cheung construction and the Lambert $W$ least-squares fit, and twenty for the gradient inversion, whose per-curve cost is two orders of magnitude higher. Because every realisation is scored against a known truth, the error decomposes into a systematic bias, taken as the mean signed error, and a statistical scatter, taken as its standard deviation.
+
+Table~\ref{tab:mc} gives the decomposition and Figure~\ref{fig:mc} shows the underlying distributions. Three conclusions follow, and the first two reverse the ranking implied by the single-draw comparison of Table~\ref{tab:diode_results}.
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_monte_carlo.pdf}
+\caption{Monte Carlo statistics of the three estimators. (a) Signed percentage error in the ideality factor for each method, with individual realisations jittered about the method row and the median marked by a vertical bar. (b) Signed percentage error in the series resistance, on a symmetric-logarithmic axis. Errors outside the plotted range are clipped at the axis limit.}
+\label{fig:mc}
+\end{figure*}
+
+\begin{figure*}[b]
+\centering
+\includegraphics[width=\textwidth]{figures/fig9_noise_scaling.pdf}
+\caption{Noise scaling of estimator scatter. (a) Ideality-factor scatter against injected noise for the germanium device, with the fitted log--log slope. (b) Series-resistance scatter against injected noise for the same device. The Cheung--Cheung scatter grows approximately as the square of the noise, while the least-squares scatter grows linearly.}
+\label{fig:noise_scaling}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Monte Carlo error decomposition of the three diode estimators at the shipped noise level of $\sigma = 1.5$ percent with an 11-point Savitzky--Golay filter. Bias is the mean signed percentage error against the ground truth of Table~\ref{tab:groundtruth} and scatter is its standard deviation; the saturation current is expressed in base-ten logarithmic units, or decades, because its value spans eleven orders of magnitude across the device set. Root-mean-square error combines the two. The Lambert $W$ least-squares fit is the only estimator whose bias is negligible on every quantity except the weakly identifiable shunt resistance, and it has the lower $R_s$ scatter on all three devices.}
+\centering
+\small
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+\textbf{Device} & \textbf{Estimator} & \textbf{$n$} & \textbf{$\eta$ bias} & \textbf{$\eta$ scat} & \textbf{$R_s$ bias} & \textbf{$R_s$ scat} & \textbf{$\log_{10}I_s$ bias} & \textbf{$\log_{10}I_s$ scat} \\
+ & & & (\%) & (\%) & (\%) & (\%) & (decades) & (decades) \\
+\midrule
+\multirow{3}{*}{Si 1N4007}
+ & Cheung--Cheung & $200$ & $+0.17$ & $1.77$ & $-0.09$ & $6.29$ & $+0.004$ & $0.102$ \\
+ & Lambert $W$ LSQ & $200$ & $+0.39$ & $3.27$ & $-0.35$ & $3.62$ & $+0.021$ & $0.232$ \\
+ & Grad.\ inversion & $20$ & $-6.18$ & $13.31$ & $+145.7$ & $269.0$ & $+0.315$ & $0.383$ \\
+\addlinespace
+\multirow{3}{*}{Ge 1N34A}
+ & Cheung--Cheung & $200$ & $-2.99$ & $4.40$ & $+2.99$ & $8.00$ & $-0.093$ & $0.122$ \\
+ & Lambert $W$ LSQ & $200$ & $-0.01$ & $3.67$ & $+0.04$ & $2.73$ & $-0.005$ & $0.129$ \\
+ & Grad.\ inversion & $20$ & $-21.74$ & $0.00$ & $+76.3$ & $94.2$ & $-0.467$ & $0.379$ \\
+\addlinespace
+\multirow{3}{*}{Schottky 1N5819}
+ & Cheung--Cheung & $200$ & $-1.59$ & $5.50$ & $+2.17$ & $7.68$ & $-0.075$ & $0.219$ \\
+ & Lambert $W$ LSQ & $200$ & $-0.03$ & $4.11$ & $+0.06$ & $2.38$ & $-0.010$ & $0.205$ \\
+ & Grad.\ inversion & $20$ & $-14.29$ & $0.00$ & $+40.7$ & $46.6$ & $-0.331$ & $0.294$ \\
+\bottomrule
+\end{tabular}
+\label{tab:mc}
+\end{table*}
+
+First, the Lambert $W$ least-squares fit is unbiased and the Cheung--Cheung construction is not. Across all three devices the least-squares bias is below half a percent on the ideality factor and below four tenths of a percent on the series resistance. The Cheung--Cheung construction carries biases of $-2.99$\% on the germanium ideality factor and $+2.99$\% on its series resistance, and $-1.59$\% and $+2.17$\% on the same two quantities for the Schottky rectifier. The signs are consistent across the two leaky devices, which is the signature of a systematic effect rather than sampling variation.
+
+The noiseless limit isolates the cause. At $\sigma = 0$ the least-squares estimator returns the ground truth to machine precision, with a bias of zero on all four parameters for all three devices, whereas the Cheung--Cheung construction still shows $-1.83$\% on the germanium ideality factor and $-0.38$\% on the Schottky ideality factor. A noise-independent bias of that sign and size cannot originate in the data. It originates in the construction, in which $dV/d(\ln I)$ is formed by central differences on a trace that is exponential in the independent variable, and in which the intercept that yields $\eta$ is the value of a linear regression extrapolated to $I = 0$, well outside the range actually sampled. Both operations are exact only in the continuum limit of an exactly exponential model. A real characteristic departs from that limit through series-resistance curvature at high current and through the shunt term at low current. The extrapolated intercept is where that departure is amplified most.
+
+Second, the two estimators trade bias against scatter in opposite directions, and the crossover accounts for the single-draw result of Table~\ref{tab:diode_results}. On the ideality factor the Cheung--Cheung scatter is the smaller of the two for the silicon device, $1.77$ against $3.27$\%, but the larger for the germanium and Schottky devices, $4.40$ against $3.67$\% and $5.50$ against $4.11$\% . On the series resistance the ordering is unanimous. The least-squares scatter is $3.62$, $2.73$, and $2.38$\% against $6.29$, $8.00$, and $7.68$\% for the graphical construction, so the least-squares fit is the more precise estimator of $R_s$ on every device in the set. Combining the two terms as $\sqrt{\text{bias}^2 + \text{scatter}^2}$ gives the same verdict. The least-squares fit is the better estimator of the series resistance on all three devices, with total errors of $3.64$, $2.73$, and $2.38$\% against $6.29$, $8.54$, and $7.98$\%, and of the ideality factor on two of the three. It loses only on the silicon device, where the graphical scatter is unusually tight. The single seed shipped with the benchmark happens to fall in the part of the distribution where the Cheung--Cheung construction wins on the ideality factor, which is why a single realisation is not an adequate basis for a method comparison.
+
+Third, the Cheung--Cheung variance is not linear in the noise. Fitting the logarithm of the measured scatter against the logarithm of the injected noise over the range 0.5 to 6\% gives slopes of $2.14$ for the ideality factor and $2.18$ for the series resistance on the germanium device, against $1.00$ and $1.00$ for the least-squares fit. A slope of one is what classical least-squares theory predicts, since the covariance of a least-squares estimator is proportional to the noise variance and its standard deviation to the noise amplitude. A slope near two means the graphical variance grows like the square of the noise variance, so that doubling the instrument noise quadruples the estimator scatter. The consequence is visible in Figure~\ref{fig:noise_scaling} and in Table~\ref{tab:breakdown}. At the nominal 1.5\% the construction is a serviceable estimator, with a germanium ideality-factor scatter of $4.5$\% . At 3\% that scatter is $33$\% , and at 6\% it is $274$\% , with a corresponding series-resistance scatter of $528$\% . In some realisations the $H(I)$ regression changes sign so that \eqref{eq:cheung_is} returns a nonphysical saturation current. The construction has then not merely lost precision; it has ceased to be a usable estimator, while the least-squares fit at the same noise level still holds its ideality-factor scatter to $11.8$\% .
+
+\begin{table}[t]
+\caption{Breakdown of the Cheung--Cheung construction against the Lambert $W$ least-squares fit as the injected proportional noise rises, shown for the germanium device over 40 realisations per level. Both columns are the standard deviation of the percentage error in the named parameter. The graphical scatter grows super-linearly and the estimator fails outright above about three percent; the least-squares scatter tracks the noise.}
+\centering
+\footnotesize
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Cheung--Cheung}} & \multicolumn{2}{c}{\textbf{Lambert $W$ LSQ}} \\
+\cmidrule(r){2-3}\cmidrule(l){4-5}
+$\sigma$ & $\eta$ & $R_s$ & $\eta$ & $R_s$ \\
+\midrule
+$0.005$ & $1.33$ & $2.34$ & $0.99$ & $0.71$ \\
+$0.015$ & $4.55$ & $8.12$ & $2.96$ & $2.12$ \\
+$0.030$ & $33.0$ & $63.1$ & $5.92$ & $4.25$ \\
+$0.060$ & $274$ & $528$ & $11.8$ & $8.50$ \\
+\bottomrule
+\end{tabular}
+\label{tab:breakdown}
+\end{table}
+
+The bias behaviour across the same sweep is as informative as the scatter. The least-squares bias on the germanium device stays inside $\pm 1.2$\% on the ideality factor and $\pm 0.9$\% on the series resistance over the whole noise range, so the estimator degrades gracefully and the remaining error is random and reducible by averaging. The Cheung--Cheung bias, which is $-1.83$\% at zero noise, drifts to $-9.2$\% at $\sigma = 0.03$ and $-47.8$\% at $\sigma = 0.06$. A biased estimator cannot be repaired by taking more data, because averaging over realisations converges on the wrong value. This is the practical difference between the two constructions, and it is invisible in any single fit.
+
+\subsection{Bias introduced by the smoothing filter}
+
+The Monte Carlo above holds the preprocessing fixed, so it measures the estimators but not the conditioning stage that feeds them. The Savitzky--Golay window is a second analysis choice with its own error budget, and because the Cheung--Cheung construction differentiates the filtered trace it is unusually exposed to it. The sweep was repeated over the same 40-realisation grid with the window set to 5, 11, 21, and 31 points at the nominal noise level.
+
+The two error terms behave in opposite ways. Scatter falls monotonically with window width for every device, from $10.1$ to $2.30$\% on the germanium ideality factor between 5 and 31 points, because a longer window averages more of the noise. Bias does the reverse. It is $-2.65$\% at the shipped 11 points, $-4.26$\% at 21 points, and $-19.0$\% at 31 points, where the cubic of the filter no longer tracks the exponential curvature of the trace over a window that spans a large fraction of the forward branch. Differentiation amplifies whatever the smoother has flattened, so the bias term is what a wide window pays for its lower variance.
+
+Formed as the total error $\sqrt{\text{bias}^2 + \text{scatter}^2}$, the trade has a clear minimum, reported in Table~\ref{tab:savgol}. For the ideality factor the optimum is at 11 points for the silicon device, where the total error is $1.90$\% , and at 21 points for the germanium and Schottky devices, where it is $4.93$\% and $5.22$\% . For the series resistance the optimum is at 21 points for all three, with total errors of $4.13$ to $4.78$\% against $6.93$ to $8.45$\% at the shipped width. The shipped default therefore sits at or within a few tenths of a percent of the optimum for the ideality factor on every device, and gives up roughly a factor of 1.7 on the series resistance relative to the best available window. Both settings are far better than the extremes, since a 5-point window triples the scatter and a 31-point window multiplies the ideality-factor bias by seven. In a differentiation-based extraction the smoothing width is a tuning parameter with a genuine optimum, and the optimum should be located by a study of this kind rather than inherited from a default.
+
+\begin{table}[t]
+\caption{Total Cheung--Cheung error, $\sqrt{\text{bias}^2 + \text{scatter}^2}$ in percent, as a function of the Savitzky--Golay window at $\sigma = 1.5$ percent. The column minima mark the usable optimum for each quantity; the shipped default of 11 points is optimal or near-optimal for the ideality factor and conservative for the series resistance.}
+\centering
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{$\eta$} & \multicolumn{3}{c}{$R_s$} \\
+\cmidrule(r){2-4}\cmidrule(l){5-7}
+\textbf{window} & Si & Ge & Sch. & Si & Ge & Sch. \\
+\midrule
+$5$  & $3.12$ & $11.65$ & $27.07$ & $12.05$ & $21.69$ & $29.94$ \\
+$11$ & $\mathbf{1.90}$ & $5.26$ & $\mathbf{5.17}$ & $6.93$ & $8.45$ & $7.33$ \\
+$21$ & $2.93$ & $\mathbf{4.93}$ & $5.22$ & $\mathbf{4.13}$ & $\mathbf{4.78}$ & $\mathbf{4.76}$ \\
+$31$ & $19.07$ & $19.18$ & $17.42$ & $5.91$ & $7.75$ & $6.94$ \\
+\bottomrule
+\end{tabular}
+\label{tab:savgol}
+\end{table}
+
+\subsection{Failure mode of the gradient inversion}
+
+The Monte Carlo settles the status of the differentiable inversion, which the single-draw comparison had left ambiguous. For the germanium and Schottky devices its ideality-factor scatter over twenty independent realisations is exactly zero, which is not a statement about precision but a statement about degeneracy. Every realisation returns the same value, and that value is the lower bound of the parameter box, $0.9$, against ground truths of $1.15$ and $1.05$. The estimator is pinned. It reached the bound on the first realisation and the bound is absorbing, so the spread of the sample carries no information about the noise. On the silicon device, where the true ideality factor of $1.45$ sits far enough from the bound to be recoverable, only 5\% of realisations clamp, and the resulting bias of $-6.2$\% with a scatter of $13.3$\% is still several times worse than either alternative.
+
+The series-resistance behaviour is worse still. The gradient path returns $R_s$ with a mean bias of $+146$\% and a scatter of $269$\% on silicon, and biases of $+76$\% and $+41$\% with scatters of $94$\% and $47$\% on the other two devices. The hybrid objective \eqref{eq:loss} is the mechanism. Its logarithmic term is insensitive to the high-current region that determines $R_s$, because in logarithmic space a large absolute error at large current is a small relative error. The $R_s$ information therefore rests almost entirely on the linear term, which is scaled by a single hand-chosen weight. That weight trades one parameter against the other and, on an isolated curve, the trade does not resolve. The bound saturation and the $R_s$ blow-up are two symptoms of the same ill-conditioned objective rather than independent defects.
+
+What survives is the property that motivated the estimator. The gradient path is a batched solver: the parameters of many curves are advanced together, so the per-curve cost falls with batch size, and the forward model is differentiable with respect to the parameters, which makes it a natural place to attach an auxiliary loss such as a physical prior or a second observable. On single-curve extraction from an isolated characteristic, however, the evidence is unambiguous. A bounded Levenberg--Marquardt fit of the same closed-form model is faster on one curve, unbiased, and more precise, and there is no reason to prefer the gradient path for that task.
+
+\subsection{Coverage of the propagated bandgap uncertainties}
+\label{sec:coverage}
+
+Every bandgap value quoted in Sections~\ref{sec:results_thermal} and \ref{sec:results_optical} carries an uncertainty obtained by propagating the standard error of a linearised least-squares regression, in the case of the four-probe and Arrhenius routes, or the covariance of the Tauc tangent, in the case of the optical routes, following standard metrological guidance \cite{jcgm2008}. That is standard practice, but it is a calculation performed on one dataset and its honesty is a property of the method rather than of the arithmetic. The realisation-level test applied to the diode estimators was therefore applied to the four bandgap routes, so that the propagated interval could be compared with the spread the route actually produces. Each dataset was regenerated with fresh noise three hundred times, the route was re-run unchanged, and the recovered gap was scored against the known ground truth. Writing $z = (\hat{E}_g - E_g^{\text{true}})/u_c$ for the error in units of the propagated uncertainty $u_c$, a well-calibrated route returns $\lvert z \rvert \le 1$ for 68\% of realisations and $\lvert z \rvert \le 1.96$ for 95\%.
+
+Table~\ref{tab:coverage} gives the result. The four routes separate into a calibrated case, a mildly optimistic case, a heavy-tailed case, and a complete failure that the propagated number actively conceals. Table~\ref{tab:coverage_shipped} then places each of the four shipped values of Table~\ref{tab:bandgap} inside the realised distribution of its own route.
+
+\begin{table*}[t]
+\caption{Monte Carlo calibration of the four bandgap routes over 300 independent noise regenerations each. Bias and scatter are the mean and standard deviation of the recovered gap minus the ground truth. The propagated column is the mean of the uncertainty the route reports for itself. The ratio column is the diagnostic: a value near unity means the route's own error bar describes the spread it actually produces. Coverage is the fraction of realisations falling inside the propagated interval, against nominal values of 68 and 95 percent. The shipped value from Table~\ref{tab:bandgap} is given with its percentile inside the realised distribution.}
+\centering
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Route} & \textbf{True} & \textbf{Bias} & \textbf{Scatter} & \textbf{Propagated} & \textbf{Ratio} & \textbf{Mean $R^2$} & \textbf{Cov.\ 1$\sigma$} & \textbf{Cov.\ 1.96$\sigma$} \\
+ & (eV) & (meV) & (meV) & (meV) & & & (\%) & (\%) \\
+\midrule
+Four-probe resistivity, Ge & $0.665$ & $+0.04$ & $3.79$ & $3.72$ & $1.02$ & $0.9996$ & $67.3$ & $94.3$ \\
+Tauc direct, GaAs & $1.424$ & $-33.2$ & $298.0$ & $326.2$ & $0.91$ & $0.587$ & $75.7$ & $90.7$ \\
+Tauc indirect, Si & $1.120$ & $+2.7$ & $38.4$ & $31.7$ & $1.21$ & $0.923$ & $70.3$ & $93.0$ \\
+Arrhenius $\ln(I_s/T^3)$, Si & $1.166$ & $-523.3$ & $2.1$ & $103.0$ & $0.02$ & $0.867$ & $0.0$ & $0.0$ \\
+\bottomrule
+\end{tabular}
+\label{tab:coverage}
+\end{table*}
+
+\begin{table}[t]
+\caption{The shipped bandgap values of Table~\ref{tab:bandgap} located within the realised distribution of their own route. Mean is the realised mean over the 300 replications and Pct. the percentile of the shipped value within that distribution. The four-probe result is a typical draw, the two Tauc results sit in the favourable tail, and the Arrhenius result is typical of a route whose typical output is wrong.}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Route} & \textbf{Shipped} & \textbf{Mean} & \textbf{Pct.} \\
+ & (eV) & (eV) & \\
+\midrule
+Four-probe, Ge & $0.6706$ & $0.6650$ & $94$ \\
+Tauc direct, GaAs & $1.4110$ & $1.3908$ & $34$ \\
+Tauc indirect, Si & $1.1643$ & $1.1227$ & $93$ \\
+Arrhenius, Si & $0.6462$ & $0.6427$ & $96$ \\
+\bottomrule
+\end{tabular}
+\label{tab:coverage_shipped}
+\end{table}
+
+The four-probe germanium route is calibrated almost exactly. Its realised scatter of $3.79$ meV matches its mean propagated uncertainty of $3.72$ meV to within two percent, its bias is $0.04$ meV, and $67.3$\% of realisations fall inside one propagated standard deviation against a nominal 68.3\%, rising to $94.3$\% inside 1.96 against a nominal 95\%. This is what a well-posed linearised regression should do, and it validates the headline value of $0.671 \pm 0.003$ eV as an honest interval rather than an arithmetic artefact. The route earns that calibration because the model \eqref{eq:rho_arrhenius} is genuinely linear in $\ln \rho$ against $1/T$ over the measured range and because the intrinsic regime is well established across it, so the linearisation step that usually introduces error is exact here. Every one of the three hundred realisations returned an $R^2$ above 0.99.
+
+The indirect silicon Tauc route is mildly optimistic. Its realised scatter of $38.4$ meV exceeds its mean propagated uncertainty of $31.7$ meV by 21\%, so the quoted $\pm 27$ meV understates what the method delivers by roughly a fifth. Coverage falls to $70.3$\% at one sigma against a nominal 68.3\%, which is acceptable, and $93.0$\% at 1.96, which is marginally short. The bias is small, $+2.7$ meV, so the shortfall is a variance effect rather than a systematic one.
+
+The direct gallium arsenide Tauc route is the instructive failure among the optical methods. Its mean propagated uncertainty of $326$ meV is comparable to its realised scatter of $298$ meV, so on average the propagation is not optimistic. That agreement is a coincidence of two large numbers rather than evidence of a well-behaved method. The realised distribution has heavy tails, with recovered gaps ranging from $-2.52$ to $1.62$ eV, because the automated window locates the steepest gradient of $(\alpha h\nu)^2$ and on some noise draws that maximum falls where the tangent is nearly parallel to the axis. The extrapolated intercept in \eqref{eq:tauc} is then a ratio of two small numbers. The median propagated uncertainty is $67$ meV, five times smaller than the mean, which shows how strongly the mean is driven by the tail. The value shipped in Table~\ref{tab:bandgap}, $1.411 \pm 0.031$ eV, sits at the 34th percentile of the realised distribution and carries a propagated uncertainty roughly a tenth of the realised scatter. It is a good draw, not a typical one. The correct reading of the $0.9$\% agreement with the accepted gallium arsenide gap is that the route can produce that result, not that it reliably does.
+
+The Arrhenius route closes the argument begun in Section~\ref{sec:results_thermal} and is the most important row in Table~\ref{tab:coverage}. Its realised scatter is $2.1$ meV. Its bias is $-523$ meV. It reports a propagated uncertainty of $103$ meV, which is fifty times wider than the spread it actually produces and at the same time five times too narrow to contain the error it actually makes, so coverage is zero at every confidence level tested. The route is not noisy; it is precisely wrong. The distinction matters because the two failure modes call for opposite remedies. Noise is reduced by averaging; bias is not, and averaging three hundred shunt-contaminated measurements returns the same $0.643$ eV to within $2$ meV every time. The propagated error is badly mismatched in both directions because \eqref{eq:arrhenius_linear} is being fitted to data that do not obey it. The regression standard error measures the residual scatter about whatever line the data support, which is small because the shunt-dominated reading is itself a smooth function of temperature. It says nothing about the offset between that line and the diffusion-current line the method assumes.
+
+A secondary observation from the same study is that the $R^2$ statistic is not comparable across routes. No Tauc realisation in either polarisation reached $R^2$ above 0.99, whereas all three hundred four-probe realisations did, and the median $R^2$ of the direct route is 0.63. That is not a statement about data quality. The Tauc construction extrapolates a local tangent drawn from a curve, so its linear window is only approximately linear by design, and a modest $R^2$ is the normal condition of the method. Reporting $R^2 = 0.76$ beside a direct gap, as the shipped benchmark does, is therefore unremarkable in context. Within a route the statistic does carry information, with correlations between $R^2$ and the absolute error of $-0.44$ on the direct and $-0.61$ on the indirect polarisation, which supports the recommendation that the linearity statistic be reported alongside the value rather than used as a pass criterion in isolation.
+
+\subsection{Consequences in circuit units}
+\label{sec:circuit}
+
+Parameter errors are not what a designer consumes. A circuit deck and a thermal budget carry a forward voltage and a conduction loss at a stated operating current, and the map from the triple $(I_s, \eta, R_s)$ to that pair is not proportional. Inverting the series-resistance branch of \eqref{eq:implicit_diode} gives
+\begin{equation}
+V_{\mathrm{F}}(I) = \eta V_t \ln\!\left( \frac{I}{I_s} + 1 \right) + I R_s .
+\label{eq:voltage_from_current}
+\end{equation}
+In \eqref{eq:voltage_from_current} an error in $I_s$ enters as a current-independent offset of $\eta V_t \ln (I_s^{\mathrm{t}}/I_s^{\mathrm{f}})$, an error in $\eta$ enters multiplied by $\ln(I/I_s)$ and therefore grows by a fixed amount per decade of current, and an error in $R_s$ enters multiplied by $I$ and therefore grows linearly. Table~\ref{tab:circuit} evaluates the three constructions at five operating currents and resolves the discrepancy at 1 A into its three terms. Three findings come out of that arithmetic, and none is visible in a parameter table.
+
+\begin{table*}[t]
+\caption{Forward-voltage discrepancy implied by each extraction, in millivolts, at five operating currents, resolved at 1 A into the ideality, saturation-current and series-resistance contributions of \eqref{eq:voltage_from_current}. The ground-truth forward voltages at $10\ \mu$A, 1 mA, 10 mA, 100 mA and 1 A are $0.338$, $0.512$, $0.603$, $0.742$ and $1.350$ V for the silicon rectifier, $0.049$, $0.181$, $0.262$, $0.458$ and $1.805$ V for the germanium diode, and $0.069$, $0.192$, $0.256$, $0.335$ and $0.559$ V for the Schottky rectifier. The sweeps sample forward current only up to $193$ mA, $95$ mA and $955$ mA respectively, so the entries marked with a dagger lie beyond the interval that constrained the fit.}
+\label{tab:circuit}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+\multirow{2}{*}{\textbf{Device}} & \multirow{2}{*}{\textbf{Estimator}} & \multicolumn{5}{c}{$\Delta V_{\mathrm{F}}$ (mV) at $I_{\mathrm{F}}$} & \multicolumn{3}{c}{\textbf{Components at 1 A (mV)}} & \multirow{2}{*}{\textbf{$\Delta P_{\mathrm{F}}$ 1 A}} \\
+\cmidrule(r){3-7} \cmidrule(l){8-10}
+ & & $10\ \mu$A & 1 mA & 10 mA & 100 mA & 1 A$^{\dagger}$ & $\eta$ & $I_s$ & $R_s$ & (mW) \\
+\midrule
+\multirow{3}{*}{1N4007 Si} & Cheung & $+1.9$ & $+0.1$ & $-0.5$ & $+1.2$ & $+26.7$ & $-8.0$ & $+5.4$ & $+29.3$ & $+27$ \\
+ & Lambert $W$ & $+5.0$ & $+1.7$ & $+0.3$ & $+0.2$ & $+14.1$ & $-14.5$ & $+11.3$ & $+17.3$ & $+14$ \\
+ & Gradient & $-70.7$ & $-82.1$ & $-73.8$ & $+67.8$ & $+1543.3$ & $-58.3$ & $-45.1$ & $+1646.7$ & $+1543$ \\
+\addlinespace
+\multirow{3}{*}{1N34A Ge} & Cheung & $+1.5$ & $+0.7$ & $+0.0$ & $-1.3$ & $-7.9$ & $-3.6$ & $+2.4$ & $-6.7$ & $-8$ \\
+ & Lambert $W$ & $+4.7$ & $+1.8$ & $-0.1$ & $+1.0$ & $+31.4$ & $-12.6$ & $+7.7$ & $+36.3$ & $+31$ \\
+ & Gradient & $+16.9$ & $-7.4$ & $-17.1$ & $+19.1$ & $+515.4$ & $-83.6$ & $+31.1$ & $+567.9$ & $+515$ \\
+\addlinespace
+\multirow{3}{*}{1N5819 Sch} & Cheung & $-2.7$ & $+0.0$ & $+1.6$ & $+2.5$ & $-2.5$ & $+9.7$ & $-4.9$ & $-7.3$ & $-3$ \\
+ & Lambert $W$ & $-8.5$ & $-4.8$ & $-2.4$ & $-0.2$ & $-0.9$ & $+15.1$ & $-12.5$ & $-3.6$ & $-1$ \\
+ & Gradient & $+14.4$ & $-1.9$ & $-10.4$ & $-15.4$ & $+14.8$ & $-54.2$ & $+25.5$ & $+43.5$ & $+15$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The first is that the parameter errors are far larger than the characteristic error because two of the three terms cancel. On the silicon rectifier the least-squares fit reads the saturation current 27\% low and the ideality factor 1.9\% low. The first is worth $+11.3$ mV at every current in the table, because the offset it produces does not depend on current, and the second is worth $-14.5$ mV at 1 A and $-6.4$ mV at $10\ \mu$A, because it is scaled by the logarithm. They sum to $-3.2$ mV and the worst discrepancy anywhere inside the fitted span is 5.0 mV. The Cheung construction behaves the same way with smaller components: 14\% low on $I_s$ and 1.0\% low on $\eta$ contribute $+5.4$ mV at every current and $-8.0$ mV at 1 A, a net of $-2.6$ mV, and its worst discrepancy in the span is 1.9 mV. This is the arithmetic behind the otherwise puzzling result that the least-squares and Cheung fits reproduce the sweep to $10^{-4}$ A while disagreeing about the parameters by tens of percent. A residual is insensitive to the direction in parameter space along which saturation-current and ideality errors compensate, and no amount of residual reporting will expose it.
+
+The second finding is that inside the measured span both graphical constructions are safe and the gradient inversion is not. From $10\ \mu$A to 100 mA, against true drops of 49 to 742 mV, the largest forward-voltage error of the Cheung fit is 2.7 mV on any device and that of the least-squares fit is 8.5 mV. The gradient path reaches $-82$ mV on the silicon rectifier at 1 mA, which is 16\% of the true 512 mV there, and reverses sign before 100 mA because its series resistance is wrong by a factor of 3.8 on that device. The Schottky rectifier, which has the smallest true resistance of the three, is the least damaged and stays within 15.4 mV.
+
+The third finding is the crossover, and it is the one a power design would feel. Resolving the 1 A column shows that the ohmic term accounts for $+29.3$ mV of the Cheung error and $+17.3$ mV of the least-squares error on silicon, against net discrepancies of $+26.7$ and $+14.1$ mV. For the gradient path it accounts for $+1647$ mV of a total of $+1543$ mV. The linear term overtakes the residual log-domain offset at 89 mA for Cheung and at 183 mA for least squares on the silicon device, whose sweep tops out at 193 mA. Within the measured interval the voltage error of a good fit is therefore a nearly constant offset; beyond it the error grows at 17 to 29 mV per ampere. On the germanium diode both crossovers, 188 mA for Cheung and 135 mA for least squares, lie above the 95 mA peak of its sweep, which is why the germanium entries at 100 mA are still log-dominated. Extrapolation therefore converts a resistance error into a voltage error in direct proportion to a current that was never measured. At 1 A the gradient construction predicts 2.89 V for a rectifier whose generating model drops 1.35 V. A designer who budgets conduction loss from its parameters carries 1.54 W per device that the device does not dissipate, and sizes the heat path more than twice as large as the truth requires. Cheung and least squares over-budget the same position by 27 and 14 mW.
+
+Two caveats bound this subsection. The high-current columns are extrapolations and are labelled as such. The silicon and germanium sweeps reach only 193 mA and 95 mA and the Schottky sweep 955 mA, so every 1 A entry and the germanium 100 mA entry lie outside the interval that constrained the fit. Equation \eqref{eq:voltage_from_current} also drops the shunt branch, which carries at most 1.1\% of the forward current anywhere in the span, that being the germanium diode at $10\ \mu$A where the omission is worth 0.3 mV, and less than five parts per million at 1 A. Self-heating, which a real rectifier at 1 A is not free of, is absent from the generating model altogether, so the 1 A column is the arithmetic of the fitted parameters rather than a prediction of a part on a heatsink. What the column does establish is the comparison. Three estimators fitted to the same data and extrapolated the same way separate according to the single parameter that governs the extrapolation, and that separation is larger than the residual statistics that would have ranked them identical.
+
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the comparison establishes}
+
+The central empirical claim of this paper is that the choice of estimator matters in a specific, predictable way, and that the prediction can be stated because the ground truth is known and the comparison was run over many realisations. The Monte Carlo of Section~\ref{sec:montecarlo} carries the argument and revises the impression left by any single fit. For faithful reconstruction of the full characteristic the Lambert $W$ least-squares fit is the best of the three and its residual reaches the noise floor. For the ideality factor and the series resistance it is also the unbiased choice, and it is the more precise estimator of $R_s$ on every device tested. The analytical Cheung--Cheung construction, which needs no initial guess and runs in a millisecond, is the more precise estimator of $\eta$ on the silicon device alone and carries a reproducible bias on the two leaky devices. For the saturation current no single-sweep estimator is reliable, because $I_s$ and $R_{sh}$ are weakly identifiable from forward data alone, and the honest remedy is to acquire reverse-bias data rather than to trust a forward-only fit. For batched inversion of many curves the gradient path is the natural choice on throughput grounds, but on an isolated curve it is degenerate rather than merely inaccurate, and its bound saturation is a diagnostic of a non-converged objective rather than a physical result. The barrier study of Section~\ref{sec:results_barrier} adds a third kind of finding: two constructions widely treated as cross-checks of one another are the same regression in different units, and of the two Cheung slopes the one most often used as the sanity check is the biased one.
+
+The wider methodological point is that a ground-truth-scored single realisation is not evidence about an estimator. The shipped benchmark seed ranks the Cheung--Cheung construction first on $\eta$; two hundred seeds rank the least-squares fit first on $R_s$ for all three devices and on $\eta$ for two of them. Both statements are true of their own sample, and only the second is a property of the method. An extraction study that reports one fit per device, however carefully executed, is reporting a draw from a distribution whose spread it has not measured. This is also the limitation of much of the recent extraction literature, which has improved the optimiser or the parameterisation but often reports a single fit per device \cite{rangel2026,nakama2026,elaamery2026,blazevic2026,osorio2026}. The present results do not contradict those methods. They show what additional information a realisation-level comparison provides.
+
+\subsection{Relation to the published literature}
+
+The findings sit within the broader extraction literature. The weak identifiability of the saturation current against the shunt resistance from a single forward sweep is the same degeneracy catalogued in the photovoltaic reviews of Ortiz-Conde and co-workers \cite{ortizconde2002} and Humada and co-workers \cite{humada2016}, and the remedy of dedicated reverse-bias or open-circuit-decay data is the one those reviews recommend. The exactness of the Lambert $W$ least-squares fit in the noiseless limit, demonstrated in Table~\ref{tab:noise_sens}, confirms the closed-form inversion of Banwell and Jayakumar \cite{banwell2000} and Jain and Kapoor \cite{jain2004} as an unbiased estimator rather than an approximation. That is the stronger claim those papers make and one that a single fit cannot establish. The bias that the Monte Carlo locates in the Cheung--Cheung construction is consistent with the caveat attached to the original method \cite{cheung1986}: the construction is exact for an ideal series-resistance model in the continuum limit, and its finite-difference and extrapolation steps are the terms that fail, not its physics. The construction remains competitive on the well-behaved silicon device and is fast enough to run without an initial guess, which is why it survives in practice and why it is retained here as an independent cross-check rather than discarded. The super-linear growth of its variance with noise is a quantitative statement of the sensitivity to smoothing that practitioners have long noted qualitatively \cite{norde1979,cheung1986}, and it is the reason the window study of Table~\ref{tab:savgol} matters.
+
+The negative result for the gradient path on isolated curves is consistent with the observation in the compact-modelling literature that derivative-based and learning-based extractors earn their keep on scale and on multi-curve batched inversion \cite{ma2023,nickolls2008,paszke2019}, not on single well-conditioned fits where a direct Jacobian method converges in a handful of iterations. Recent machine-learning work on SiC trench MOSFETs \cite{rawat2026} and GaN MOS-HEMT characterisation \cite{gillot2026} follows the same pattern: the model is trained on many devices or many bias points, and its value lies in coverage rather than in a better single-curve estimate.
+
+The optical results reproduce the expected direct and indirect Tauc behaviour \cite{tauc1966,davis1970}, including the Urbach-tail bias on the indirect gap that Maku{\l}a and co-workers warned of \cite{makula2018}. The 2026 comparisons of Tauc and tangent methods for carbon dots \cite{zeng2026} and DFT absorption spectra \cite{vanini2026} reach a similar conclusion from a different direction: the choice of window and construction can shift the reported gap by an amount comparable to the differences between materials. The electroluminescent recovery of the Planck constant reproduces the standard light-emitting-diode determination \cite{holonyak1962,craford2000}. Recent work on InGaN micro-LED extraction efficiency \cite{onwukaeme2026} and on carrier diffusion in GaN and AlGaN \cite{netzel2026} shows that the optical and thermal routes remain active metrology problems in wide-bandgap materials. Nothing in the present results contradicts the established picture. The value added is the simultaneous, ground-truth-scored comparison of all of it within one reproducible framework.
+
+\subsection{Limitations}
+
+Several limitations bound the claims. The datasets are calibrated benchmarks, not new laboratory measurements, so the extracted values demonstrate estimator accuracy rather than report new material properties. The ground-truth parameters were chosen to match published characteristics of the named commercial parts, but a real device will differ from its nominal model by sample-to-sample spread, by self-heating at high current, and by frequency-dependent effects absent from a static sweep. The Tauc window criterion is automated, and Section~\ref{sec:coverage} shows that it is fragile on the direct polarisation, where a small number of noise draws place the window where the tangent is nearly parallel to the energy axis and the extrapolated gap becomes meaningless. The reported $\pm 31$ meV on gallium arsenide is a favourable draw rather than a typical one. The Arrhenius thermal route is valid only when the measured reverse current is genuinely the saturation current, a condition that must be checked rather than assumed, and Section~\ref{sec:coverage} quantifies what happens when it is not. The drift--diffusion solution is an equilibrium depletion-approximation profile, not a full nonequilibrium simulation, so it validates consistency of the parameters but does not predict forward current from first principles. The Monte Carlo characterises each estimator under the noise model the generator uses; a real instrument whose error is neither proportional nor Gaussian would change the scatter figures, though the bias results, which survive at zero noise, would not. Finally, the gradient inversion was run on CPU with a fixed step count and no learning-rate schedule. A tuned schedule, more steps, or batched execution would change its standing on speed, though not the degeneracy responsible for its bound saturation.
+
+\subsection{Practical recommendations}
+\label{sec:recommendations}
+
+For a laboratory analysing a single junction characteristic, the recommended pipeline follows from the results. Fit the complete forward and reverse sweep with the Lambert $W$ model by least squares to obtain the best reconstruction, an unbiased ideality factor and series resistance, and a covariance matrix for the correlated pair of $I_s$ and $R_{sh}$. Cross-check the ideality factor against the Cheung--Cheung construction, which is independent of the fit, runs in a millisecond without an initial guess, and agrees with the least-squares value wherever the two are within their Monte Carlo scatter. Treat a disagreement larger than that scatter as a warning that the smoothing or the window has biased the graphical estimate, not as a second measurement. Do not use the Cheung--Cheung series resistance on data noisier than about two percent, where its variance has become super-linear. Within that construction take $R_s$ from the $dV/d(\ln I)$ slope rather than from the $H(I)$ slope, which is biased by 2 to 7\% even on noiseless data, and do not report the $H(I)$ intercept as a barrier independent of the saturation current, because the two are one number expressed in two units. Use the Norde minimum as a barrier check on near-ideal contacts only, since \eqref{eq:norde_params} divides by $\gamma - \eta$ and its resistance error triples as that margin halves.
+
+For the thermal and optical routes, acquire dedicated reverse-bias data before attempting any thermal bandgap extrapolation from the saturation current. Use the four-probe resistivity route for the thermal gap when an intrinsic-regime measurement is available, since it is the most accurate and the most linear of the routes tested. Use the Tauc construction for the optical gap with an objective window criterion and report the linearity statistic alongside the value, understanding that a modest $R^2$ is the normal condition of a tangent-extrapolation method and that the criterion's role is to detect the tail failures described in Section~\ref{sec:coverage} rather than to certify the fit. Where a propagated uncertainty is quoted, verify it against a regeneration study before treating it as a measurement error, since Section~\ref{sec:coverage} shows one of the four routes producing an interval fifty times wider than its own scatter and still five times too narrow to contain its bias.
+
+For reporting, quote the extraction error as a forward-voltage error at the intended operating current rather than as a parameter error alone, because the saturation-current and ideality errors cancel in the logarithmic region and a parameter table overstates the consequence where they do and understates it where the series-resistance term takes over. Do not extrapolate a fitted sweep past the largest current it sampled. Beyond that point the voltage error is set by the series resistance alone and grows linearly with a current that never constrained the fit. Reserve the gradient path for batched inversion of many curves, or for problems that need an auxiliary loss attached to a differentiable forward model, and inspect the parameter bounds on every convergence report, since a value sitting exactly on a bound is a failure to converge and not a measurement.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented a computational framework for extracting the bandgap and the junction parameters of semiconductors, replacing graphical heuristics with exact and reproducible estimators. The implicit non-ideal diode equation was solved in closed form through the principal branch of the Lambert $W$ function, which makes the characteristic explicit and differentiable. Three estimators, the analytical Cheung--Cheung construction, a Levenberg--Marquardt fit of the exact Lambert $W$ model, and a PyTorch gradient inversion, were compared on identical calibrated benchmark data with known ground truth. Four independent bandgap routes were cross-compared.
+
+The results are quantitative and include three negative findings. Over two hundred independent noise realisations per device the Lambert $W$ least-squares fit is unbiased, recovering the ground truth to machine precision when the noise is removed and holding its bias below half a percent on the ideality factor and the series resistance under noise, with the lower series-resistance scatter on all three devices at 2.4 to 3.6\%. The Cheung--Cheung construction is the more precise estimator of the ideality factor on the silicon device alone and carries a bias of $-3.0$\% on $\eta$ and $+3.0$\% on $R_s$ for germanium that survives at zero noise and therefore belongs to the method rather than to the data. Its scatter grows as the square of the injected noise, with a measured log--log slope of 2.1 against 1.0 for least squares, and at six percent noise it produces ideality-factor errors of hundreds of percent and occasional nonphysical saturation currents. The gradient inversion is degenerate on isolated curves: it clamps at the ideality-factor bound in every realisation for the germanium and Schottky devices, and its series resistance is biased by 41 to 146\%. The least-squares fit reconstructs the characteristic to a residual near the noise floor, but it cannot separate the saturation current from the shunt resistance on a forward sweep alone.
+
+Four-probe resistivity recovers the germanium gap to 0.9\% with $R^2 = 0.9997$. The Tauc constructions recover the gallium arsenide and silicon gaps to 0.9 and 3.9\%. The electroluminescent route reproduces the Planck constant to 0.02\%. The Arrhenius route on a fixed-bias reverse reading fails for silicon, returning $0.646$ eV instead of $1.166$ eV, and the analysis identifies shunt contamination as the cause. That failure is an argument for fitting the complete characteristic before any thermal extrapolation. Read back into barrier height, the same sweep shows that the Cheung $H(I)$ intercept carries no information beyond the saturation current that produced it, that its slope is biased by 2 to 7\% even on noiseless data, and that the Norde minimum is the only independent graphical estimate. A terminal characteristic therefore constrains the built-in potential of a P--N junction only to within about a fifth. The equilibrium drift--diffusion solution reproduces a built-in potential of $0.753$ V, a depletion width of $0.327\ \mu$m, and a peak field of $46.0$ kV/cm, which confirms the internal consistency of the parameters that the terminal fits recover.
+
+Converted from parameters into circuit units, the same three fits separate again. The graphical and least-squares extractions hold the forward voltage to within 8.5 mV across the sampled span, in which a 27\% saturation-current error is cancelled by a 1.9\% ideality error, whereas the gradient inversion is off by 82 mV inside that span and by 1.54 V when its series resistance is extrapolated to 1 A. No residual statistic reported by any of the three would have predicted that error. The framework is reproducible, with fixed random seeds and closed-form estimators, and its scoring against known truth is the feature that makes the comparison meaningful. The methodological conclusion is narrower than the numerical one and probably more transferable: an estimator comparison built on a single fit per device reports a draw from a distribution rather than a property of the method, and in this case it reverses the ranking. Further work should break the saturation-current and shunt-resistance degeneracy with dedicated reverse-bias data, extend the drift--diffusion validation to nonequilibrium forward injection, carry the same realisation-level scoring onto the optical and thermal routes, and evaluate the gradient path under batched execution where its differentiability would be tested at the scale for which it was designed.
+
+
+\appendices
+
+\section{Derivation of the Closed-Form Lambert \texorpdfstring{$W$}{W} Solution}
+\label{app:lambert}
+
+This appendix derives \eqref{eq:lambert_simple} from the implicit model in the limit $R_{sh} \to \infty$, which is the form used for the forward characteristic of the benchmark devices. Write $V_t' = \eta V_t$ for brevity. The implicit law is
+\begin{equation}
+I = I_s \left[ \exp\!\left( \frac{V - I R_s}{V_t'} \right) - 1 \right].
+\label{eq:app_start}
+\end{equation}
+Add $I_s$ to both sides,
+\begin{equation}
+I + I_s = I_s \exp\!\left( \frac{V - I R_s}{V_t'} \right),
+\end{equation}
+and multiply through by $R_s / V_t'$,
+\begin{equation}
+\frac{R_s}{V_t'}(I + I_s) = \frac{I_s R_s}{V_t'} \exp\!\left( \frac{V - I R_s}{V_t'} \right).
+\end{equation}
+Define the auxiliary variable
+\begin{equation}
+w \equiv \frac{R_s}{V_t'}(I + I_s).
+\end{equation}
+Rewrite the exponent on the right-hand side in terms of $w$. Since $I = (V_t'/R_s) w - I_s$,
+\begin{align}
+\frac{V - I R_s}{V_t'} &= \frac{V}{V_t'} - \frac{R_s}{V_t'} I \notag\\
+&= \frac{V}{V_t'} - w + \frac{I_s R_s}{V_t'} \notag\\
+&= \frac{V + I_s R_s}{V_t'} - w.
+\end{align}
+Substituting back,
+\begin{equation}
+w = \frac{I_s R_s}{V_t'} \exp\!\left( \frac{V + I_s R_s}{V_t'} \right) e^{-w},
+\end{equation}
+and multiplying both sides by $e^{w}$ puts the equation in the canonical Lambert form $w e^w = z$ with
+\begin{equation}
+z = \frac{I_s R_s}{V_t'} \exp\!\left( \frac{V + I_s R_s}{V_t'} \right).
+\end{equation}
+The principal branch gives $w = W_0(z)$, and undoing the substitution yields
+\begin{equation}
+I(V) = \frac{V_t'}{R_s} W_0\!\left( \frac{I_s R_s}{V_t'} \exp\!\left[ \frac{V + I_s R_s}{V_t'} \right] \right) - I_s,
+\end{equation}
+which is \eqref{eq:lambert_simple}. The general case with finite $R_{sh}$ follows by the same manipulation after collecting the ohmic term, and introduces the factor $R_p = R_{sh}/(R_s + R_{sh})$ that rescales both the prefactor and the exponent, giving \eqref{eq:lambert_general}. The argument $z$ grows exponentially with $V$, so the implementation forms $\ln z$ first and clips it before exponentiation, and evaluates $W_0$ by Halley's iteration \eqref{eq:halley} in the differentiable path.
+
+\section{Uncertainty Propagation}
+\label{app:uncertainty}
+
+Every bandgap route reduces to a linear regression $y = m x + c$ followed by an algebraic map to the gap. The ordinary-least-squares standard errors of the slope and intercept are
+\begin{equation}
+u_m = \frac{s}{\sqrt{S_{xx}}}, \qquad u_c = s \sqrt{ \frac{1}{n} + \frac{\bar{x}^2}{S_{xx}} },
+\end{equation}
+with $S_{xx} = \sum (x_i - \bar{x})^2$ and $s$ the residual standard deviation, and their covariance is
+\begin{equation}
+u_{mc} = -\frac{s^2 \bar{x}}{S_{xx}}.
+\end{equation}
+For the Arrhenius routes the gap is linear in the slope, so $E_g = -k_B m$ gives $u_{E_g} = k_B u_m$ for the saturation-current route and $E_g = 2 k_B m$ gives $u_{E_g} = 2 k_B u_m$ for the resistivity route, with $k_B$ expressed in electronvolts per kelvin. For the Tauc route the gap is a ratio, $E_g = -c/m$, and the propagation retains the slope--intercept correlation,
+\begin{equation}
+u_{E_g}^2 = \left( \frac{c}{m^2} \right)^2 u_m^2 + \left( \frac{1}{m} \right)^2 u_c^2 + 2 \left( \frac{c}{m^2} \right)\!\left( -\frac{1}{m} \right) u_{mc},
+\end{equation}
+which is \eqref{eq:tauc_err}. Dropping the covariance term, as a naive propagation would, understates the uncertainty because $m$ and $c$ are negatively correlated in an extrapolation to the axis. For the electroluminescent route the Planck constant is linear in the slope of $V_k$ against $1/\lambda$, so $u_h = (q/c)\, u_{\text{slope}}$, and the reported statistical uncertainty reflects only the collinearity of the five points, not the systematic uncertainty in the definition of the knee voltage itself.
+
+\section{Complete Benchmark Datasets}
+\label{app:data}
+
+Tables~\ref{tab:app_temp} and~\ref{tab:app_fourprobe} list the two thermal datasets in full so that the regressions of Section~\ref{sec:results_thermal} can be reproduced exactly. The diode sweeps, the optical absorption spectra, and the light-emitting diode set are persisted as comma-separated files in the repository and are regenerated bit-identically from the fixed random seeds described in Section~\ref{sec:method}.
+
+\begin{table}[ht]
+\caption{1N4007 reverse-current temperature series. The reading at each temperature is the magnitude of the reverse current at $-1.5$ V, which Section~\ref{sec:results_thermal} shows to be dominated by shunt conductance rather than by the saturation current.}
+\centering
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$T\ (^\circ\mathrm{C})$ & $T\ (\mathrm{K})$ & $|I_{\text{rev}}|\ (\mathrm{A})$ \\
+\midrule
+25 & 298.15 & $6.393\times10^{-8}$ \\
+35 & 308.15 & $6.777\times10^{-8}$ \\
+45 & 318.15 & $8.249\times10^{-8}$ \\
+55 & 328.15 & $1.503\times10^{-7}$ \\
+65 & 338.15 & $3.832\times10^{-7}$ \\
+75 & 348.15 & $1.198\times10^{-6}$ \\
+85 & 358.15 & $3.980\times10^{-6}$ \\
+95 & 368.15 & $1.231\times10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\label{tab:app_temp}
+\end{table}
+
+\begin{table}[ht]
+\caption{Germanium four-probe resistivity against temperature in the intrinsic regime. The true gap used to generate the data is $0.665$ eV and the regression of $\ln\rho$ against $1/T$ returns $0.671 \pm 0.003$ eV with $R^2 = 0.9997$.}
+\centering
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$T\ (^\circ\mathrm{C})$ & $T\ (\mathrm{K})$ & $\rho\ (\Omega\,\mathrm{cm})$ \\
+\midrule
+30 & 303.15 & 143.33 \\
+40 & 313.15 & 93.96 \\
+50 & 323.15 & 65.44 \\
+60 & 333.15 & 46.71 \\
+70 & 343.15 & 31.92 \\
+80 & 353.15 & 23.22 \\
+90 & 363.15 & 17.97 \\
+100 & 373.15 & 13.25 \\
+110 & 383.15 & 9.810 \\
+120 & 393.15 & 7.788 \\
+130 & 403.15 & 5.953 \\
+140 & 413.15 & 4.722 \\
+150 & 423.15 & 3.855 \\
+160 & 433.15 & 2.956 \\
+\bottomrule
+\end{tabular}
+\label{tab:app_fourprobe}
+\end{table}
+
+\section{Worked Reconstruction of the 1N4007 Characteristic}
+\label{app:worked}
+
+Table~\ref{tab:app_worked} lists the observed and reconstructed current at six representative forward biases for the 1N4007, using the Lambert $W$ least-squares fit of Table~\ref{tab:diode_results} with $I_s = 8.82\times10^{-10}$ A, $\eta = 1.423$, $R_s = 0.597\ \Omega$, and $R_{sh} = 1.39\times10^{5}\ \Omega$. The pattern of the relative residuals is the identifiability story of Section~\ref{sec:results_diode} in miniature. Above roughly $0.45$ V the reconstruction tracks the observation to within a few percent and by $0.65$ V to within a quarter of a percent, because the current there is large and set by the series resistance and the ideality factor, both of which the fit recovers well. At $0.30$ V the relative residual is $+49$ percent, but the absolute discrepancy is only about $1.7\ \mu$A on a current of $3.5\ \mu$A, in the region where the shunt path and the saturation current compete and where the fit has traded accuracy in $I_s$ and $R_{sh}$ against accuracy in $\eta$ and $R_s$. The root-mean-square residual over the whole sweep, $1.5\times10^{-4}$ A, is dominated by the high-current points and sits at the noise floor, which is why the overall reconstruction is excellent even though the low-bias relative residual is large. This is the concrete sense in which a small residual coexists with a poorly identified saturation current.
+
+\begin{table}[ht]
+\caption{Observed and reconstructed forward current for the 1N4007 at representative biases, from the Lambert $W$ least-squares fit. The relative residual is large only at low bias, where the absolute discrepancy is small and the saturation current and shunt resistance are weakly identifiable.}
+\centering
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$V$ (V) & $I_{\text{obs}}$ (A) & $I_{\text{fit}}$ (A) & \textbf{rel. resid.} \\
+\midrule
+0.300 & $3.504\times10^{-6}$ & $5.227\times10^{-6}$ & $+49.2\%$ \\
+0.450 & $1.945\times10^{-4}$ & $1.843\times10^{-4}$ & $-5.3\%$ \\
+0.550 & $2.713\times10^{-3}$ & $2.642\times10^{-3}$ & $-2.6\%$ \\
+0.650 & $2.692\times10^{-2}$ & $2.695\times10^{-2}$ & $+0.1\%$ \\
+0.720 & $7.820\times10^{-2}$ & $7.840\times10^{-2}$ & $+0.3\%$ \\
+0.800 & $1.666\times10^{-1}$ & $1.661\times10^{-1}$ & $-0.3\%$ \\
+\bottomrule
+\end{tabular}
+\label{tab:app_worked}
+\end{table}
+
+\section{Nomenclature}
+\label{app:nomenclature}
+
+\begin{table}[h]
+\centering
+\caption{Physical symbols and notation}
+\small
+\begin{tabular}{@{}p{2.25cm} p{\dimexpr\columnwidth-2.25cm-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Description} \\
+\midrule
+$E_g$ & Energy bandgap (eV) \\
+$E_g(0),\ \alpha,\ \beta$ & Varshni zero-temperature gap and empirical coefficients \\
+$n_i,\ N_c,\ N_v$ & Intrinsic carrier density; conduction- and valence-band effective densities of states ($\mathrm{cm^{-3}}$) \\
+$N_d,\ N_a,\ E_d$ & Donor and acceptor density; donor ionisation energy \\
+$\mu_n,\ \mu_p,\ \mu_L,\ \mu_I$ & Electron and hole mobility; lattice and impurity mobility ($\mathrm{cm^2 V^{-1} s^{-1}}$) \\
+$V_t = k_B T/q$ & Thermal voltage (V) \\
+$I_s,\ \eta,\ R_s,\ R_{sh}$ & Saturation current, ideality factor, series and shunt resistance \\
+$V_{\mathrm{F}},\ I_{\mathrm{F}},\ P_{\mathrm{F}}$ & Forward voltage, forward current, and conduction power at an operating point (V, A, W) \\
+$W_0(\cdot)$ & Principal branch of the Lambert $W$ function \\
+$V_{bi},\ W,\ x_p,\ x_n$ & Built-in potential; total, p-side and n-side depletion width \\
+$\mathcal{E}_{\max},\ \psi(x)$ & Peak electric field; electrostatic potential \\
+$\alpha,\ h\nu,\ \lambda$ & Optical absorption coefficient; photon energy; wavelength \\
+$V_k,\ \Phi,\ h$ & Electroluminescent knee voltage; offset energy; Planck constant \\
+$R^2,\ \mathrm{RMSE}$ & Coefficient of determination; root-mean-square residual \\
+\bottomrule
+\end{tabular}
+\label{tab:nomenclature}
+\end{table}
+
+
+\begin{thebibliography}{99}
+
+\bibitem{shockley1949}W. Shockley, ``The theory of p-n junctions in semiconductors and p-n junction transistors,'' \textit{Bell Syst. Tech. J.}, vol. 28, no. 3, pp. 435--489, 1949. \href{https://doi.org/10.1002/j.1538-7305.1949.tb03645.x}{doi:10.1002/j.1538-7305.1949.tb03645.x}
+
+\bibitem{sze2006}S. M. Sze and K. K. Ng, \textit{Physics of Semiconductor Devices}, 3rd ed. Hoboken, NJ, USA: Wiley, 2006. \href{https://doi.org/10.1002/0470068329}{doi:10.1002/0470068329}
+
+\bibitem{pierret1996}R. F. Pierret, \textit{Semiconductor Device Fundamentals}. Reading, MA, USA: Addison-Wesley, 1996. ISBN: 978-0-201-54393-3.
+
+\bibitem{sah1957}C.-T. Sah, R. N. Noyce, and W. Shockley, ``Carrier generation and recombination in p-n junctions and p-n junction characteristics,'' \textit{Proc. IRE}, vol. 45, no. 9, pp. 1228--1243, 1957. \href{https://doi.org/10.1109/JRPROC.1957.278528}{doi:10.1109/JRPROC.1957.278528}
+
+\bibitem{srh1952}W. Shockley and W. T. Read, ``Statistics of the recombinations of holes and electrons,'' \textit{Phys. Rev.}, vol. 87, no. 5, pp. 835--842, 1952. \href{https://doi.org/10.1103/PhysRev.87.835}{doi:10.1103/PhysRev.87.835}
+
+\bibitem{hall1952}R. N. Hall, ``Electron-hole recombination in germanium,'' \textit{Phys. Rev.}, vol. 87, no. 2, p. 387, 1952. \href{https://doi.org/10.1103/PhysRev.87.387}{doi:10.1103/PhysRev.87.387}
+
+\bibitem{rangel2026}V.-T. Rangel-Kuoppa, ``Shunt and series resistance, photo- and saturation current, and ideality factor extraction of photovoltaic devices, integrating the current minus the short circuit current, using the 3/8 rule, with an automatic executable program,'' \textit{Discover Electronics}, vol. 3, no. 1, Art. no. 21, 2026. \href{https://doi.org/10.1007/s44291-026-00162-6}{doi:10.1007/s44291-026-00162-6}
+
+\bibitem{nakama2026}V. L. Nakama, ``Shape-preserving parameter extraction of the single-diode model using only datasheet IV points,'' \textit{J. Phys. Conf. Ser.}, vol. 3315, no. 1, Art. no. 012003, 2026. \href{https://doi.org/10.1088/1742-6596/3315/1/012003}{doi:10.1088/1742-6596/3315/1/012003}
+
+\bibitem{elaamery2026}S. El Aamery and R. El Bachtiri, ``Log-transformed Red-Tailed Hawk optimization for single-diode photovoltaic parameter extraction,'' \textit{Next Energy}, vol. 13, Art. no. 100879, 2026. \href{https://doi.org/10.1016/j.nxener.2026.100879}{doi:10.1016/j.nxener.2026.100879}
+
+\bibitem{blazevic2026}D. Bla\v{z}evi\'c, T. Keser, D. No\v{z}ica, and A. Horvat, ``Parameter extraction for a double-diode PV module model using differential evolution,'' \textit{Eng}, vol. 7, no. 10, Art. no. 555, 2026. \href{https://doi.org/10.3390/eng7100555}{doi:10.3390/eng7100555}
+
+\bibitem{osorio2026}L. Osorio, M. Moreno-Espino, L. Duch\^ene, V. Tuninetti, C. Zalazar, R. Irarr\'azaval, Y. Retirado-Mediaceja, and M. Rivera, ``PVMSim: A MATLAB app for reproducible double-diode parameter extraction from measured photovoltaic current--voltage curves,'' \textit{SoftwareX}, vol. 35, Art. no. 102975, 2026. \href{https://doi.org/10.1016/j.softx.2026.102975}{doi:10.1016/j.softx.2026.102975}
+
+\bibitem{rawat2026}T. S. Rawat, C.-L. Hung, W.-C. Yu, S. Elangovan, W.-T. Lin, Y.-K. Hsiao, and H.-C. Kuo, ``Advanced machine learning framework for parameter prediction in high-power SiC trench MOSFETs,'' \textit{Mater. Sci. Semicond. Process.}, vol. 210, Art. no. 110681, 2026. \href{https://doi.org/10.1016/j.mssp.2026.110681}{doi:10.1016/j.mssp.2026.110681}
+
+\bibitem{bertelson2026}S. Bertelson, R. Dailey, J. Kim, and D. Djurdjanovic, ``Uncertainty aware virtual metrology (VM) framework enabling optimized physical metrology policy and VM model adaptations,'' \textit{IEEE Trans. Semicond. Manuf.}, vol. 39, no. 3, pp. 565--571, 2026. \href{https://doi.org/10.1109/tsm.2026.3709162}{doi:10.1109/tsm.2026.3709162}
+
+\bibitem{corless1996}R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey, and D. E. Knuth, ``On the Lambert W function,'' \textit{Adv. Comput. Math.}, vol. 5, no. 1, pp. 329--359, 1996. \href{https://doi.org/10.1007/BF02124750}{doi:10.1007/BF02124750}
+
+\bibitem{banwell2000}T. C. Banwell and A. Jayakumar, ``Exact analytical solution for current flow through diode with series resistance,'' \textit{Electron. Lett.}, vol. 36, no. 12, pp. 1009--1011, 2000. \href{https://doi.org/10.1049/el:20000741}{doi:10.1049/el:20000741}
+
+\bibitem{ortizconde2000}A. Ortiz-Conde, F. J. Garc\'ia S\'anchez, and J. Muci, ``An exact analytical solution for the current-voltage characteristics of a diode with series and shunt resistances using the Lambert W-function,'' \textit{Solid-State Electron.}, vol. 44, no. 10, pp. 1861--1864, 2000. \href{https://doi.org/10.1016/S0038-1101(00)00132-5}{doi:10.1016/S0038-1101(00)00132-5}
+
+\bibitem{cheung1986}S. K. Cheung and N. W. Cheung, ``Extraction of Schottky diode parameters from forward current-voltage characteristics,'' \textit{Appl. Phys. Lett.}, vol. 49, no. 2, pp. 85--87, 1986. \href{https://doi.org/10.1063/1.97359}{doi:10.1063/1.97359}
+
+\bibitem{levenberg1944}K. Levenberg, ``A method for the solution of certain non-linear problems in least squares,'' \textit{Q. Appl. Math.}, vol. 2, no. 2, pp. 164--168, 1944. \href{https://doi.org/10.1090/qam/10666}{doi:10.1090/qam/10666}
+
+\bibitem{marquardt1963}D. W. Marquardt, ``An algorithm for least-squares estimation of nonlinear parameters,'' \textit{J. Soc. Ind. Appl. Math.}, vol. 11, no. 2, pp. 431--441, 1963. \href{https://doi.org/10.1137/0111030}{doi:10.1137/0111030}
+
+\bibitem{paszke2019}A. Paszke \textit{et al.}, ``PyTorch: An imperative style, high-performance deep learning library,'' in \textit{Advances in Neural Information Processing Systems}, vol. 32. Vancouver, BC, Canada: Curran Assoc, 2019, pp. 8024--8035. \href{https://proceedings.neurips.cc/paper/2019/hash/bdbca288fee7f9293235b76eb1a88030-Abstract.html}{NeurIPS 2019}
+
+\bibitem{kingma2014}D. P. Kingma and J. Ba, ``Adam: A method for stochastic optimization,'' in \textit{Proc. 3rd Int. Conf. Learn. Represent. (ICLR)}, San Diego, CA, USA, 2015. \href{https://arxiv.org/abs/1412.6980}{arXiv:1412.6980}
+
+\bibitem{valdes1954}L. B. Valdes, ``Resistivity measurements on germanium for transistors,'' \textit{Proc. IRE}, vol. 42, no. 2, pp. 420--427, 1954. \href{https://doi.org/10.1109/JRPROC.1954.274680}{doi:10.1109/JRPROC.1954.274680}
+
+\bibitem{uhlir1955}A. Uhlir, ``The potentials of infinite systems of sources and numerical solutions of problems in semiconductor engineering,'' \textit{Bell Syst. Tech. J.}, vol. 34, no. 1, pp. 105--128, 1955. \href{https://doi.org/10.1002/j.1538-7305.1955.tb03765.x}{doi:10.1002/j.1538-7305.1955.tb03765.x}
+
+\bibitem{smits1958}F. M. Smits, ``Measurement of sheet resistances with the four-point probe,'' \textit{Bell Syst. Tech. J.}, vol. 37, no. 3, pp. 711--718, 1958. \href{https://doi.org/10.1002/j.1538-7305.1958.tb03883.x}{doi:10.1002/j.1538-7305.1958.tb03883.x}
+
+\bibitem{vanderpauw1958}L. J. van der Pauw, ``A method of measuring specific resistivity and Hall effect of discs of arbitrary shape,'' \textit{Philips Res. Rep.}, vol. 13, pp. 1--9, 1958. \href{https://cir.nii.ac.jp/crid/1572543026131435264}{cir.nii.ac.jp:1572543026131435264}
+
+\bibitem{tauc1966}J. Tauc, R. Grigorovici, and A. Vancu, ``Optical properties and electronic structure of amorphous germanium,'' \textit{Phys. Status Solidi (b)}, vol. 15, no. 2, pp. 627--637, 1966. \href{https://doi.org/10.1002/pssb.19660150224}{doi:10.1002/pssb.19660150224}
+
+\bibitem{tauc1968}J. Tauc, ``Optical properties and electronic structure of amorphous Ge and Si,'' \textit{Mater. Res. Bull.}, vol. 3, no. 1--2, pp. 37--46, 1968. \href{https://doi.org/10.1016/0025-5408(68)90023-8}{doi:10.1016/0025-5408(68)90023-8}
+
+\bibitem{holonyak1962}N. Holonyak, Jr. and S. F. Bevacqua, ``Coherent (visible) light emission from Ga(As$_{1-x}$P$_x$) junctions,'' \textit{Appl. Phys. Lett.}, vol. 1, no. 4, pp. 82--83, 1962. \href{https://doi.org/10.1063/1.1753706}{doi:10.1063/1.1753706}
+
+\bibitem{nakamura1994}S. Nakamura, T. Mukai, and M. Senoh, ``Candela-class high-brightness InGaN/AlGaN double-heterostructure blue-light-emitting diodes,'' \textit{Appl. Phys. Lett.}, vol. 64, no. 13, pp. 1687--1689, 1994. \href{https://doi.org/10.1063/1.111832}{doi:10.1063/1.111832}
+
+\bibitem{schubert2018}E. F. Schubert, \textit{Light-Emitting Diodes}, 3rd ed. Cambridge, U.K.: Cambridge University Press, 2018. \href{https://doi.org/10.1017/9781316681596}{doi:10.1017/9781316681596}
+
+\bibitem{scharfetter1969}D. L. Scharfetter and H. K. Gummel, ``Large-signal analysis of a silicon Read diode oscillator,'' \textit{IEEE Trans. Electron Devices}, vol. ED-16, no. 1, pp. 64--77, 1969. \href{https://doi.org/10.1109/T-ED.1969.16566}{doi:10.1109/T-ED.1969.16566}
+
+\bibitem{gummel1964}H. K. Gummel, ``A self-consistent iterative scheme for one-dimensional steady state transistor calculations,'' \textit{IEEE Trans. Electron Devices}, vol. ED-11, no. 10, pp. 455--465, 1964. \href{https://doi.org/10.1109/T-ED.1964.15364}{doi:10.1109/T-ED.1964.15364}
+
+\bibitem{selberherr1984}S. Selberherr, \textit{Analysis and Simulation of Semiconductor Devices}. Vienna, Austria: Springer, 1984. \href{https://doi.org/10.1007/978-3-7091-8752-4}{doi:10.1007/978-3-7091-8752-4}
+
+\bibitem{conwell1950}E. Conwell and V. F. Weisskopf, ``Theory of impurity scattering in semiconductors,'' \textit{Phys. Rev.}, vol. 77, no. 3, pp. 388--390, 1950. \href{https://doi.org/10.1103/PhysRev.77.388}{doi:10.1103/PhysRev.77.388}
+
+\bibitem{brooks1955}H. Brooks, ``Theory of the electrical properties of germanium and silicon,'' in \textit{Advances in Electronics and Electron Physics}, vol. 7, L. Marton, Ed. New York, NY, USA: Academic Press, 1955, pp. 85--182. \href{https://doi.org/10.1016/S0065-2539(08)60957-9}{doi:10.1016/S0065-2539(08)60957-9}
+
+\bibitem{brown1962}D. M. Brown and R. Bray, ``Analysis of impurity band conduction in germanium,'' \textit{Phys. Rev.}, vol. 127, no. 5, pp. 1593--1610, 1962. \href{https://doi.org/10.1103/PhysRev.127.1593}{doi:10.1103/PhysRev.127.1593}
+
+\bibitem{hu2015}Z. Hu \textit{et al.}, ``Near unity ideality factor and Shockley-Read-Hall lifetime in GaN-on-GaN p-n diodes,'' \textit{Appl. Phys. Lett.}, vol. 107, no. 24, p. 242105, 2015. \href{https://doi.org/10.1063/1.4936995}{doi:10.1063/1.4936995}
+
+\bibitem{manyakhin2024}F. I. Manyakhin \textit{et al.}, ``Physico-mathematical model of the voltage-current characteristics of light-emitting diodes with quantum wells based on the Sah-Noyce-Shockley theory,'' \textit{J. Semicond.}, vol. 45, no. 3, Art. no. 23120044, 2024. \href{https://doi.org/10.1088/1674-4926/23120044}{doi:10.1088/1674-4926/23120044}
+
+\bibitem{varshni1967}Y. P. Varshni, ``Temperature dependence of the energy gap in semiconductors,'' \textit{Physica}, vol. 34, no. 1, pp. 149--154, 1967. \href{https://doi.org/10.1016/0031-8914(67)90062-6}{doi:10.1016/0031-8914(67)90062-6}
+
+\bibitem{fan1950}H. Y. Fan, ``Temperature dependence of the energy gap in semiconductors,'' \textit{Phys. Rev.}, vol. 78, no. 6, pp. 808--809, 1950. \href{https://doi.org/10.1103/PhysRev.78.808}{doi:10.1103/PhysRev.78.808}
+
+\bibitem{dash1955}W. C. Dash and R. Newman, ``Intrinsic optical absorption in single-crystal germanium and silicon at 77~K and 300~K,'' \textit{Phys. Rev.}, vol. 99, no. 4, pp. 1151--1155, 1955. \href{https://doi.org/10.1103/PhysRev.99.1151}{doi:10.1103/PhysRev.99.1151}
+
+\bibitem{cardona1964}M. Cardona and D. L. Greenaway, ``Optical properties of germanium,'' \textit{Phys. Rev.}, vol. 133, no. 6A, pp. A1685--A1697, 1964. \href{https://doi.org/10.1103/PhysRev.133.A1685}{doi:10.1103/PhysRev.133.A1685}
+
+\bibitem{cody1984}G. D. Cody, ``The optical absorption edge of a-Si:H,'' in \textit{Semiconductors and Semimetals}, vol. 21B, J. I. Pankove, Ed. New York, NY, USA: Academic Press, 1984, pp. 11--82. ISBN: 978-0-12-752121-3.
+
+\bibitem{sarswat2011}P. K. Sarswat and M. L. Free, ``A study of energy band gap versus temperature for Cu$_2$ZnSnS$_4$ thin films,'' \textit{Physica B: Condens. Matter}, vol. 407, no. 1, pp. 108--111, 2012. \href{https://doi.org/10.1016/j.physb.2011.09.134}{doi:10.1016/j.physb.2011.09.134}
+
+\bibitem{netzel2026}C. Netzel, T. Kolbe, J. Enslin, and M. Weyers, ``Temperature dependence of charge carrier diffusion in GaN and AlGaN layers,'' \textit{J. Appl. Phys.}, vol. 139, no. 17, Art. no. 175701, 2026. \href{https://doi.org/10.1063/5.0325176}{doi:10.1063/5.0325176}
+
+\bibitem{vanini2026}S. S. Vanini and G. F. Cabeza, ``Decoding the optical band gap: A methodological comparison using DFT-based absorption spectra,'' \textit{Next Materials}, vol. 10, Art. no. 101498, 2026. \href{https://doi.org/10.1016/j.nxmate.2025.101498}{doi:10.1016/j.nxmate.2025.101498}
+
+\bibitem{pankove1971}J. I. Pankove, \textit{Optical Processes in Semiconductors}. Englewood Cliffs, NJ, USA: Prentice-Hall, 1971. ISBN: 978-0-486-60275-2.
+
+\bibitem{davis1970}E. A. Davis and N. F. Mott, ``Conduction in non-crystalline systems. V. Conductivity, optical absorption and photoconductivity in amorphous semiconductors,'' \textit{Philos. Mag.}, vol. 22, no. 179, pp. 903--922, 1970. \href{https://doi.org/10.1080/14786437008221061}{doi:10.1080/14786437008221061}
+
+\bibitem{urbach1953}F. Urbach, ``The long-wavelength edge of photographic sensitivity and of the electronic absorption of solids,'' \textit{Phys. Rev.}, vol. 92, no. 5, p. 1324, 1953. \href{https://doi.org/10.1103/PhysRev.92.1324}{doi:10.1103/PhysRev.92.1324}
+
+\bibitem{makula2018}B. Maku{\l}a, M. Pacia, and W. Macyk, ``How to correctly determine the band gap energy of modified semiconductor photocatalysts based on UV-Vis spectra,'' \textit{J. Phys. Chem. Lett.}, vol. 9, no. 23, pp. 6871--6874, 2018. \href{https://doi.org/10.1021/acs.jpclett.8b02892}{doi:10.1021/acs.jpclett.8b02892}
+
+\bibitem{zeng2026}F. Zeng, C. Ji, Z. Xiang, L. Gao, W. Xu, and Z. Peng, ``Optical band gap determination of carbon dots: A critical comparison of tangent and Tauc plot methods benchmarked with metal oxides,'' \textit{Carbon}, vol. 249, Art. no. 121239, 2026. \href{https://doi.org/10.1016/j.carbon.2026.121239}{doi:10.1016/j.carbon.2026.121239}
+
+\bibitem{norde1979}H. Norde, ``A modified forward I-V plot for Schottky diodes with high series resistance,'' \textit{J. Appl. Phys.}, vol. 50, no. 7, pp. 5052--5053, 1979. \href{https://doi.org/10.1063/1.325607}{doi:10.1063/1.325607}
+
+\bibitem{jain2004}A. Jain and A. Kapoor, ``Exact analytical solutions of the parameters of real solar cells using Lambert W-function,'' \textit{Sol. Energy Mater. Sol. Cells}, vol. 81, no. 2, pp. 269--277, 2004. \href{https://doi.org/10.1016/j.solmat.2003.11.018}{doi:10.1016/j.solmat.2003.11.018}
+
+\bibitem{ortizconde2002}A. Ortiz-Conde, F. J. Garc\'ia S\'anchez, J. J. Liou, A. Cerdeira, M. Estrada, and Y. Yue, ``A review of recent MOSFET threshold voltage extraction methods,'' \textit{Microelectron. Reliab.}, vol. 42, no. 4--5, pp. 583--596, 2002. \href{https://doi.org/10.1016/S0026-2714(02)00027-6}{doi:10.1016/S0026-2714(02)00027-6}
+
+\bibitem{humada2016}A. M. Humada, M. Hojabri, S. Mekhilef, and H. M. Hamada, ``Solar cell parameters extraction based on single and double-diode models: A review,'' \textit{Renew. Sustain. Energy Rev.}, vol. 56, pp. 494--509, 2016. \href{https://doi.org/10.1016/j.rser.2015.11.051}{doi:10.1016/j.rser.2015.11.051}
+
+\bibitem{ma2023}H. Ma \textit{et al.}, ``GaN JBS diode device performance prediction method based on neural network,'' \textit{Micromachines}, vol. 14, no. 1, p. 188, 2023. \href{https://doi.org/10.3390/mi14010188}{doi:10.3390/mi14010188}
+
+\bibitem{nickolls2008}J. Nickolls, I. Buck, M. Garland, and K. Skadron, ``Scalable parallel programming with CUDA,'' \textit{ACM Queue}, vol. 6, no. 2, pp. 40--53, 2008. \href{https://doi.org/10.1145/1365490.1365500}{doi:10.1145/1365490.1365500}
+
+\bibitem{gillot2026}C. Gillot, R. Escoffier, and B. Allard, ``GaN MOS-HEMT electrical characterization for analog functions design,'' \textit{IEEE Trans. Electron Devices}, early access, 2026. \href{https://doi.org/10.1109/ted.2026.3747230}{doi:10.1109/ted.2026.3747230}
+
+\bibitem{herring1958}C. Herring, T. H. Geballe, and J. E. Kunzler, ``Transport properties of pure silicon,'' \textit{Phys. Rev.}, vol. 111, no. 1, pp. 36--48, 1958. \href{https://doi.org/10.1103/PhysRev.111.36}{doi:10.1103/PhysRev.111.36}
+
+\bibitem{morkoc1995}H. Morko\c{c} and S. N. Mohammad, ``High luminescence efficiency light emitting diodes,'' \textit{Science}, vol. 267, no. 5194, pp. 51--57, 1995. \href{https://doi.org/10.1126/science.267.5194.51}{doi:10.1126/science.267.5194.51}
+
+\bibitem{onwukaeme2026}C. Onwukaeme and H.-Y. Ryu, ``Investigation on wavelength-dependent light extraction efficiency of InGaN-based micro-LED structures using numerical simulations,'' \textit{Photonics}, vol. 13, no. 3, Art. no. 289, 2026. \href{https://doi.org/10.3390/photonics13030289}{doi:10.3390/photonics13030289}
+
+\bibitem{channe2026}S. S. Channe, ``Comment on `Investigation of significantly high barrier height in Cu/GaN Schottky diode' [AIP Adv. 6, 015206 (2016)],'' \textit{AIP Advances}, vol. 16, no. 6, Art. no. 069101, 2026. \href{https://doi.org/10.1063/5.0334873}{doi:10.1063/5.0334873}
+
+\bibitem{round1907}H. J. Round, ``A note on carborundum,'' \textit{Electrical World}, vol. 49, no. 19, p. 309, 1907. \href{https://archive.org/details/electricalworld49newy/page/308/mode/2up}{archive.org/details/electricalworld49newy}
+
+\bibitem{losev1927}O. V. Losev, ``Luminous carborundum junction detector and detection effect,'' \textit{Philos. Mag.}, vol. 4, no. 23, pp. 1539--1554, 1927. \href{https://doi.org/10.1080/14786441108564420}{doi:10.1080/14786441108564420}
+
+\bibitem{hayashi1970}I. Hayashi, M. B. Panish, P. W. Foy, and S. Sumski, ``Junction lasers which operate continuously at 300~K,'' \textit{Appl. Phys. Lett.}, vol. 17, no. 3, pp. 109--111, 1970. \href{https://doi.org/10.1063/1.1653326}{doi:10.1063/1.1653326}
+
+\bibitem{craford2000}M. G. Craford, ``Visible light-emitting diodes: past, present, and very bright future,'' \textit{MRS Bull.}, vol. 25, no. 10, pp. 27--31, 2000. \href{https://doi.org/10.1557/mrs2000.200}{doi:10.1557/mrs2000.200}
+
+\bibitem{yamashita1986}M. Yamashita, ``Theoretical basis of the four-point probe method for measuring resistivity of anisotropic materials,'' \textit{Jpn. J. Appl. Phys.}, vol. 25, no. 4R, pp. 563--568, 1986. \href{https://doi.org/10.1143/JJAP.25.563}{doi:10.1143/JJAP.25.563}
+
+\bibitem{cui2026}P. Cui, ``Application and methodological study of the double bridge low-resistance measurement technique in the precise measurement of solid electrolyte ionic conductivity: A `dynamic self-calibration' measurement method based on the fusion of the Kelvin double bridge and the four-point probe,'' \textit{Appl. Sci.}, vol. 16, no. 19, Art. no. 9759, 2026. \href{https://doi.org/10.3390/app16199759}{doi:10.3390/app16199759}
+
+\bibitem{savitzky1964}A. Savitzky and M. J. E. Golay, ``Smoothing and differentiation of data by simplified least squares procedures,'' \textit{Anal. Chem.}, vol. 36, no. 8, pp. 1627--1639, 1964. \href{https://doi.org/10.1021/ac60214a047}{doi:10.1021/ac60214a047}
+
+\bibitem{kittel2005}C. Kittel, \textit{Introduction to Solid State Physics}, 8th ed. Hoboken, NJ, USA: Wiley, 2005. ISBN: 978-0-471-41526-8.
+
+\bibitem{ashcroft1976}N. W. Ashcroft and N. D. Mermin, \textit{Solid State Physics}. Philadelphia, PA, USA: Saunders College, 1976. ISBN: 978-0-03-083993-1.
+
+\bibitem{yu2010}P. Yu and M. Cardona, \textit{Fundamentals of Semiconductors: Physics and Materials Properties}, 4th ed. Berlin, Germany: Springer, 2010. \href{https://doi.org/10.1007/978-3-642-00710-1}{doi:10.1007/978-3-642-00710-1}
+
+\bibitem{kasap2001}S. O. Kasap, \textit{Optoelectronics and Photonics: Principles and Practices}. Upper Saddle River, NJ, USA: Prentice Hall, 2001. ISBN: 978-0-201-61087-1.
+
+\bibitem{pulfrey2010}D. L. Pulfrey, \textit{Understanding Modern Electronics}. Cambridge, U.K.: Cambridge University Press, 2010. \href{https://doi.org/10.1017/CBO9780511841392}{doi:10.1017/CBO9780511841392}
+
+\bibitem{sproul1991}A. B. Sproul and M. A. Green, ``Experimental determination of the intrinsic silicon hole and electron concentrations between 275~K and 375~K,'' \textit{J. Appl. Phys.}, vol. 70, no. 2, pp. 846--854, 1991. \href{https://doi.org/10.1063/1.349645}{doi:10.1063/1.349645}
+
+\bibitem{streetman2006}B. G. Streetman and S. K. Banerjee, \textit{Solid State Electronic Devices}, 6th ed. Upper Saddle River, NJ, USA: Prentice Hall, 2006. ISBN: 978-0-13-149726-9.
+
+\bibitem{neamen2012}D. A. Neamen, \textit{Semiconductor Physics and Devices: Basic Principles}, 4th ed. New York, NY, USA: McGraw-Hill, 2012. ISBN: 978-0-07-352958-5.
+
+\bibitem{loshchilov2017}I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \textit{Proc. 7th Int. Conf. Learn. Represent. (ICLR)}, New Orleans, LA, USA, 2019. \href{https://arxiv.org/abs/1711.05101}{arXiv:1711.05101}
+
+\bibitem{schottky1939}W. Schottky, ``Zur Halbleitertheorie der Sperrschicht- und Spitzenrichter,'' \textit{Z. Phys.}, vol. 113, no. 5--6, pp. 367--414, 1939. \href{https://doi.org/10.1007/BF01340116}{doi:10.1007/BF01340116}
+
+\bibitem{mott1938}N. F. Mott, ``Note on the barrier-layer rectifier theory,'' \textit{Proc. Cambridge Philos. Soc.}, vol. 34, no. 4, pp. 568--572, 1938. \href{https://doi.org/10.1017/S0305004100020582}{doi:10.1017/S0305004100020582}
+
+\bibitem{rhoderick1978}E. H. Rhoderick, \textit{Metal-Semiconductor Contacts}. Oxford, U.K.: Clarendon, 1978. ISBN: 978-0-19-851258-5.
+
+\bibitem{cowley1965}A. M. Cowley and S. M. Sze, ``Surface states and barrier height of metal-semiconductor systems,'' \textit{J. Appl. Phys.}, vol. 36, no. 10, pp. 3212--3220, 1965. \href{https://doi.org/10.1063/1.1702952}{doi:10.1063/1.1702952}
+
+\bibitem{tiesinga2021}E. Tiesinga, P. J. Mohr, D. B. Newell, and B. N. Taylor, ``CODATA recommended values of the fundamental physical constants: 2018,'' \textit{Rev. Mod. Phys.}, vol. 93, no. 2, p. 025010, 2021. \href{https://doi.org/10.1103/RevModPhys.93.025010}{doi:10.1103/RevModPhys.93.025010}
+
+\bibitem{jcgm2008}JCGM 100:2008, \textit{Evaluation of measurement data -- Guide to the expression of uncertainty in measurement (GUM)}. S\`evres, France: Joint Committee for Guides in Metrology, BIPM, 2008. \href{https://www.bipm.org/en/committees/jc/jcgm/publications}{bipm.org/en/committees/jc/jcgm/publications}
+\end{thebibliography}
+
+\end{document}
