@@ -1,0 +1,19 @@
+diode,route,route_key,phi_b_ev,rs_ohm,r2,gamma,v0,rs_true_ohm,rs_err_pct
+1N4007_Si,Barrier from $I_s$ (Cheung-Cheung),phi_from_Is_Cheung-Cheung,0.6216841737935277,,,,,0.58,
+1N4007_Si,Barrier from $I_s$ (SciPy LambertW),phi_from_Is_SciPy LambertW,0.6258557244393855,,,,,0.58,
+1N4007_Si,Barrier from $I_s$ (PyTorch GradInversion),phi_from_Is_PyTorch GradInversion,0.5842527886880774,,,,,0.58,
+1N4007_Si,Cheung H(I) intercept,phi_cheung_H,0.61983506969819,0.6207899733817502,0.986924960340032,,,0.58,7.032754031336252
+1N4007_Si,"Norde F(V) minimum, gamma=2",phi_norde,0.7994352908961928,0.6575479600759812,,2.0,0.6399999999999999,0.58,13.370337944134691
+1N4007_Si,Cheung H(I) on the noiseless trace,phi_H_noiseless,0.6196690849852383,0.6182891455201266,,,,0.58,6.601576813814947
+1N34A_Ge,Barrier from $I_s$ (Cheung-Cheung),phi_from_Is_Cheung-Cheung,0.405554892095695,,,,,1.42,
+1N34A_Ge,Barrier from $I_s$ (SciPy LambertW),phi_from_Is_SciPy LambertW,0.4103726382895598,,,,,1.42,
+1N34A_Ge,Barrier from $I_s$ (PyTorch GradInversion),phi_from_Is_PyTorch GradInversion,0.43799035144655646,,,,,1.42,
+1N34A_Ge,Cheung H(I) intercept,phi_cheung_H,0.4082214763612716,1.3788677467767025,0.9601095037614645,,,1.42,-2.8966375509364317
+1N34A_Ge,"Norde F(V) minimum, gamma=2",phi_norde,0.4328241394033755,1.4732076437816517,,2.0,0.2813333333333333,1.42,3.7470171677219666
+1N34A_Ge,Cheung H(I) on the noiseless trace,phi_H_noiseless,0.40747058036005274,1.3906240618963006,,,,1.42,-2.0687280354717785
+1N5819_Schottky,Barrier from $I_s$ (Cheung-Cheung),phi_from_Is_Cheung-Cheung,0.443706046157252,,,,,0.18,
+1N5819_Schottky,Barrier from $I_s$ (SciPy LambertW),phi_from_Is_SciPy LambertW,0.43680408134218285,,,,,0.18,
+1N5819_Schottky,Barrier from $I_s$ (PyTorch GradInversion),phi_from_Is_PyTorch GradInversion,0.4765408152008843,,,,,0.18,
+1N5819_Schottky,Cheung H(I) intercept,phi_cheung_H,0.44668011854013545,0.16722709422288692,0.9727484054973423,,,0.18,-7.096058765062818
+1N5819_Schottky,"Norde F(V) minimum, gamma=2",phi_norde,0.46202666438906165,0.17548437898019736,,2.0,0.3494285714285715,0.18,-2.5086783443347915
+1N5819_Schottky,Cheung H(I) on the noiseless trace,phi_H_noiseless,0.44583036293984796,0.1690804510534684,,,,0.18,-6.0664160814064445
