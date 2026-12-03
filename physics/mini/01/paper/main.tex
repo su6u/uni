@@ -57,6 +57,32 @@
 \usepackage{multirow}
 \usepackage{cite}
 \usepackage{xcolor}
+\usepackage{listings}
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\fontsize{8}{9}\selectfont,
+    keywordstyle=\color{blue!70!black},
+    commentstyle=\color{green!45!black},
+    stringstyle=\color{red!60!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=10pt,
+    frame=single,
+    rulecolor=\color{gray!45},
+    framesep=5pt,
+    xleftmargin=14pt,
+    framexleftmargin=12pt,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    upquote=true,
+    captionpos=b,
+    abovecaptionskip=4pt,
+    belowcaptionskip=3pt,
+    aboveskip=10pt,
+    belowskip=8pt
+}
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
@@ -98,7 +124,13 @@
 \vspace{1.2cm}
 {\large By\par}
 \vspace{0.5cm}
-{\large Anshu Kumar \quad Basavaraj \quad Anushka \quad Amritpal Singh Sekhon\par}
+{\large
+\begin{tabular}{@{}c@{\hspace{1.5cm}}c@{}}
+Anshu Kumar & Basavaraj K \\[2pt]
+26WU0101012 & 26WU0101021 \\[10pt]
+Anushka Chanda & Amritpal Singh Sekhon \\[2pt]
+26WU0101013 & 26WU0101011
+\end{tabular}\par}
 \vspace{1.2cm}
 {\large Under Supervision of\par}
 \vspace{0.3cm}
@@ -125,7 +157,8 @@
 
 \title{Closed-Form Parameter Extraction and Bandgap Metrology in Non-Ideal Semiconductor Junctions}
 
-\author{}
+\author{Anshu Kumar, Basavaraj K, Anushka Chanda, and Amritpal Singh Sekhon\\
+Roll numbers: 26WU0101012, 26WU0101021, 26WU0101013, 26WU0101011}
 
 \maketitle
 
@@ -530,7 +563,7 @@ Two distinct uncertainties are reported and they should not be confused. The sta
 
 The framework is implemented in Python on top of NumPy and SciPy for the analytical and least-squares paths and PyTorch for the differentiable path \cite{paszke2019}. The physics is factored into four modules: a bandgap module holding the Varshni relation, the Tauc construction, and the two Arrhenius forms; a diode module holding the ideal Shockley law, the exact Lambert $W$ solution, and the vectorised PyTorch solver with Halley iteration; a carriers module holding the effective densities of states, the intrinsic concentration, the three-regime carrier model, and the mobility model; and a drift--diffusion module holding the equilibrium junction solution. The estimators live in an extraction module and the benchmark harness in a runner that writes every scored result to disk as a comma-separated file.
 
-Reproducibility is enforced at three levels. Random seeds are fixed in every generator, so the noisy datasets are bit-identical across runs. The Lambert $W$ evaluation clips its exponent argument before forming the function input, so the closed form does not overflow at high bias and returns identical values on any platform. The least-squares fit uses fixed bounds and a fixed initialisation, so it converges to the same optimum regardless of the order in which devices are processed. The gradient path is the only component with run-to-run sensitivity, through the fixed step count and learning rate, and its parameters are stated explicitly so that any discrepancy is traceable. Every number in the results tables is regenerated from the persisted datasets by a single invocation of the benchmark runner. A post-processing script reads the persisted benchmark table and evaluates the explicit forward-voltage form of Section~\ref{sec:circuit} at the operating currents of Table~\ref{tab:circuit}, including its decomposition into the ideality, saturation-current, and series-resistance terms, so the circuit-unit columns are derived from the same fit outputs as the parameter columns rather than transcribed.
+Reproducibility is enforced at three levels. Random seeds are fixed in every generator, so the noisy datasets are bit-identical across runs. The Lambert $W$ evaluation clips its exponent argument before forming the function input, so the closed form does not overflow at high bias and returns identical values on any platform. The least-squares fit uses fixed bounds and a fixed initialisation, so it converges to the same optimum regardless of the order in which devices are processed. The gradient path is the only component with run-to-run sensitivity, through the fixed step count and learning rate, and its parameters are stated explicitly so that any discrepancy is traceable. Every number in the results tables is regenerated from the persisted datasets by a single invocation of the benchmark runner. A post-processing script reads the persisted benchmark table and evaluates the explicit forward-voltage form of Section~\ref{sec:circuit} at the operating currents of Table~\ref{tab:circuit}, including its decomposition into the ideality, saturation-current, and series-resistance terms, so the circuit-unit columns are derived from the same fit outputs as the parameter columns rather than transcribed. The complete source, fixed-seed data generators, benchmark runner, and test suite are archived at \url{https://github.com/su6u/uni/tree/main/physics/mini/01}, and Appendix~\ref{app:code} reproduces the four routines that carry the numerical results.
 
 
 \section{Results and Analysis}
@@ -1281,6 +1314,80 @@ $V$ (V) & $I_{\text{obs}}$ (A) & $I_{\text{fit}}$ (A) & \textbf{rel. resid.} \\
 \end{tabular}
 \label{tab:app_worked}
 \end{table}
+
+\onecolumn
+
+\section{Core Implementation Listings}
+\label{app:code}
+
+The complete framework, including the fixed-seed data generators, the benchmark runner, the PyTorch path, the Monte Carlo harness, and the test suite, is archived at \url{https://github.com/su6u/uni/tree/main/physics/mini/01}. The listings below reproduce the four routines that carry the numerical results.
+
+\begin{lstlisting}[caption={Exact Lambert $W$ solution of the non-ideal single-diode model (\texttt{physics/diode.py}).},label={lst:lambert}]
+def diode_current_lambertw(v, is_sat, eta, rs, rsh=1e8, temperature_kelvin=300.0):
+    vt = (K_B / Q) * temperature_kelvin
+    if rs <= 1e-12:
+        arg = np.clip(v / (eta * vt), -100.0, 100.0)
+        return is_sat * (np.exp(arg) - 1.0) + (v / rsh)
+    theta = rsh / (rs + rsh)
+    factor = (theta * rs * is_sat) / (eta * vt)
+    exponent = np.clip(theta * (v + is_sat * rs) / (eta * vt), -100.0, 80.0)
+    w = np.real(lambertw(factor * np.exp(exponent)))
+    return (eta * vt / rs) * w - (is_sat * theta) + (theta * v / rsh)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Bounded least-squares fit of the exact model in logarithmic parameter space (\texttt{extraction/methods.py}).},label={lst:fit}]
+def fit_diode_lambertw_scipy(v, i_meas, temperature_kelvin=300.0,
+                             p0=(1e-9, 1.2, 1.0, 1e7)):
+    def model(v_eval, log10_is, eta, log10_rs, log10_rsh):
+        return diode_current_lambertw(
+            v_eval, 10.0**log10_is, eta, 10.0**log10_rs, 10.0**log10_rsh,
+            temperature_kelvin)
+
+    init_p = [np.log10(p0[0]), p0[1], np.log10(p0[2]), np.log10(p0[3])]
+    bounds = ([-15.0, 0.9, -3.0, 3.0], [-4.0, 3.0, 3.0, 11.0])
+    popt, pcov = curve_fit(model, v, i_meas, p0=init_p,
+                           bounds=bounds, maxfev=5000)
+    is_fit, eta_fit, rs_fit, rsh_fit = (10.0**popt[0], popt[1],
+                                        10.0**popt[2], 10.0**popt[3])
+    return {"is_sat_a": is_fit, "eta": eta_fit, "rs_ohm": rs_fit,
+            "rsh_ohm": rsh_fit, "perr": np.sqrt(np.diag(pcov))}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Automated Tauc construction with covariance propagation of the gap uncertainty (\texttt{physics/bandgap.py}).},label={lst:tauc}]
+def tauc_analysis(photon_energy_ev, absorbance_or_alpha,
+                  transition_type="direct_allowed", fit_range=None):
+    h_nu = np.asarray(photon_energy_ev, dtype=np.float64)
+    alpha = np.asarray(absorbance_or_alpha, dtype=np.float64)
+    power = {"direct_allowed": 2.0, "indirect_allowed": 0.5,
+             "direct_forbidden": 2.0/3.0, "indirect_forbidden": 1.0/3.0}[transition_type]
+    tauc_y = (np.maximum(alpha, 0.0) * h_nu) ** power
+    if fit_range is None:
+        peak_idx = np.argmax(np.gradient(tauc_y, h_nu))
+        window = max(3, len(h_nu) // 20)
+        start, end = max(0, peak_idx - window), min(len(h_nu), peak_idx + window + 1)
+    else:
+        idx = np.where((h_nu >= fit_range[0]) & (h_nu <= fit_range[1]))[0]
+        start, end = idx[0], idx[-1] + 1
+    (slope, intercept), cov = np.polyfit(h_nu[start:end], tauc_y[start:end], 1, cov=True)
+    u_eg = np.sqrt((intercept/slope**2)**2 * cov[0, 0] + (1.0/slope)**2 * cov[1, 1]
+                   - 2.0 * (intercept/slope**2) * (1.0/slope) * cov[0, 1])
+    return -intercept / slope, u_eg, slope, intercept
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Monte Carlo realisation loop used for the estimator bias and scatter study (\texttt{extraction/monte\_carlo.py}).},label={lst:mc}]
+def monte_carlo(n=200, sigma=0.015):
+    rows = []
+    for diode in DIODES:
+        for k in range(n):
+            ds = generate_diode_iv_dataset(diode, noise_sigma=sigma, random_seed=1000+k)
+            v, i_raw = ds["voltage"], ds["current_raw"]
+            i_filt = savgol_filter(i_raw, 11, 3) if sigma > 0 else i_raw
+            ch, sp = cheung_extraction(v, i_filt), fit_diode_lambertw_scipy(v, i_filt)
+            rows.append(dict(diode=diode, seed=1000+k, cheung=ch, lambertw=sp))
+    return pd.DataFrame(rows)
+\end{lstlisting}
+
+\twocolumn
 
 \section{Nomenclature}
 \label{app:nomenclature}
