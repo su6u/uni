@@ -4,6 +4,17 @@ semiconductors have a bandgap. electrons sit in the valence band, locked in cova
 
 this project measures that gap from experimental data, and extracts the four parameters that govern a non-ideal diode.
 
+**full source, data, and compiled paper:** [su6u/uni/physics/mini/01](https://github.com/su6u/uni/tree/main/physics/mini/01)
+
+## team
+
+| name | roll number |
+|------|-------------|
+| Anshu Kumar | 26WU0101012 |
+| Basavaraj K | 26WU0101021 |
+| Anushka Chanda | 26WU0101013 |
+| Amritpal Singh Sekhon | 26WU0101011 |
+
 ## what this does
 
 - measure bandgap from four independent routes: optical absorption (tauc), four-probe resistivity, arrhenius from i-v, and led turn-on voltage
@@ -35,8 +46,9 @@ this project measures that gap from experimental data, and extracts the four par
 ## run it
 
 ```bash
-# extract parameters from raw measurements
-python -m semiphys.extraction.extract_all
+pip install -e ".[dev]"
+python -m semiphys.extraction.monte_carlo
+pytest -q
 ```
 
-requires python 3.10+, numpy, scipy, pandas, matplotlib.
+requires python 3.10+, numpy, scipy, pandas, matplotlib, torch. the compiled report is at [paper/main.pdf](paper/main.pdf).
